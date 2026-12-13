@@ -49,7 +49,8 @@ class Autoloader {
 		'Traits\\'     => 'includes/traits/',
 		'Utils\\'      => 'includes/utils/',
 		'Options\\'    => 'includes/options/',
-		'Snapshots\\' => 'includes/snapshots/',
+		'Snapshot\\'   => 'includes/snapshot/',
+		'Snapshots\\'  => 'includes/snapshots/',
 	);
 
 	/**

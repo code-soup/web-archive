@@ -10,6 +10,9 @@ declare( strict_types=1 );
 namespace CodeSoup\WebArchive\Core;
 
 use CodeSoup\WebArchive\Options\Post_Type_Options;
+use CodeSoup\WebArchive\Snapshot\Capture_Service;
+use CodeSoup\WebArchive\Snapshot\Constants;
+use CodeSoup\WebArchive\Snapshot\Repository;
 use CodeSoup\WebArchive\Traits\HelpersTrait;
 
 defined( 'ABSPATH' ) || defined( 'WPINC' ) || die;
@@ -25,12 +28,20 @@ class Init {
 
 	private Post_Type_Options $post_type_options;
 
-	/** @var array<int, string> */
-	private array $types;
+	private Capture_Service $capture_service;
 
-	public function __construct( Hooker $hooker, Post_Type_Options $post_type_options ) {
-		$this->hooker             = $hooker;
-		$this->post_type_options  = $post_type_options;
+	private Repository $snapshot_repository;
+
+	public function __construct(
+		Hooker $hooker,
+		Post_Type_Options $post_type_options,
+		Capture_Service $capture_service,
+		Repository $snapshot_repository
+	) {
+		$this->hooker                = $hooker;
+		$this->post_type_options     = $post_type_options;
+		$this->capture_service       = $capture_service;
+		$this->snapshot_repository   = $snapshot_repository;
 
 		$this->hooker->add_action( 'init', $this );
 		$this->hooker->add_action( 'admin_menu', $this );
@@ -40,7 +51,7 @@ class Init {
 	}
 
 	public function rest_api_init(): void {
-		$rest = new SnapshotController();
+		$rest = new SnapshotController( $this->snapshot_repository );
 		$rest->register_routes();
 	}
 
@@ -49,12 +60,7 @@ class Init {
 			return;
 		}
 
-		$snap = new Snapshot(
-			array(
-				'post_types' => $this->post_type_options->get_enabled_post_types(),
-			)
-		);
-		$snap->create_log_entry( $new_status, $old_status, $post );
+		$this->capture_service->create_log_entry( $new_status, $old_status, $post );
 	}
 
 	public function webarchive_create_snapshot( $snapshot_id ): void {
@@ -62,17 +68,11 @@ class Init {
 			return;
 		}
 
-		$snap = new Snapshot();
-		$snap->do_snapshot( $snapshot_id );
+		$this->capture_service->do_snapshot( (int) $snapshot_id );
 	}
 
 	public function init(): void {
-		$this->types = array( 'snapshot' );
-
-		foreach ( $this->types as $name ) {
-			$args = require __DIR__ . "/{$name}/post-type.php";
-			register_post_type( $name, $args );
-		}
+		register_post_type( Constants::POST_TYPE, Constants::get_post_type_args() );
 	}
 
 	public function admin_menu(): void {

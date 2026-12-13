@@ -13,6 +13,7 @@ use CodeSoup\WebArchive\Providers\AdminServiceProvider;
 use CodeSoup\WebArchive\Providers\CoreServiceProvider;
 use CodeSoup\WebArchive\Providers\OptionsServiceProvider;
 use CodeSoup\WebArchive\Providers\Snapshot_Admin_Service_Provider;
+use CodeSoup\WebArchive\Providers\Snapshot_Service_Provider;
 use CodeSoup\WebArchive\Traits\RequirementChecksTrait;
 
 defined( 'ABSPATH' ) || defined( 'WPINC' ) || die;
@@ -45,6 +46,7 @@ final class Plugin {
 	 */
 	protected array $providers = array(
 		OptionsServiceProvider::class,
+		Snapshot_Service_Provider::class,
 		Snapshot_Admin_Service_Provider::class,
 		CoreServiceProvider::class,
 		AdminServiceProvider::class,
