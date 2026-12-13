@@ -5,7 +5,7 @@
  * Description: Automatically creates HTML copies of your posts and pages when they're published, allowing you to track every version.
  * Version: 1.0.1
  * Requires at least: 6.6
- * Requires PHP: 8.1
+ * Requires PHP: 8.2
  * Author: Code Soup
  * Author URI: https://www.codesoup.co
  * License: GPL-2.0-or-later

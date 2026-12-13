@@ -2,12 +2,12 @@
 /**
  * Custom autoloader for WordPress-style filenames.
  *
- * @package WPPB
+ * @package CodeSoup\WebArchive
  */
 
 declare( strict_types=1 );
 
-namespace WPPB;
+namespace CodeSoup\WebArchive;
 
 // If this file is called directly, abort.
 defined( 'ABSPATH' ) || die;
@@ -48,6 +48,7 @@ class Autoloader {
 		'Interfaces\\' => 'includes/interfaces/',
 		'Traits\\'     => 'includes/traits/',
 		'Utils\\'      => 'includes/utils/',
+		'Options\\'    => 'includes/options/',
 	);
 
 	/**

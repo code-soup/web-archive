@@ -27,7 +27,14 @@ use Symfony\Component\CssSelector\Parser\Tokenizer\Tokenizer;
  */
 class Parser implements ParserInterface
 {
+    private const NESTING_LIMIT = 16;
+
+    // PHP frees nested nodes recursively, so a selector with too many parts can overflow the C stack
+    private const MAX_PARTS = 512;
+
     private Tokenizer $tokenizer;
+    private int $nestingDepth = 0;
+    private int $parts = 0;
 
     public function __construct(?Tokenizer $tokenizer = null)
     {
@@ -87,13 +94,21 @@ class Parser implements ParserInterface
         ];
     }
 
-    private function parseSelectorList(TokenStream $stream): array
+    private function parseSelectorList(TokenStream $stream, bool $isArgument = false): array
     {
         $stream->skipWhitespace();
         $selectors = [];
 
         while (true) {
-            $selectors[] = $this->parserSelectorNode($stream);
+            if ($isArgument && $stream->getPeek()->isDelimiter([')'])) {
+                break;
+            }
+
+            if (!$isArgument) {
+                $this->parts = 0;
+            }
+
+            $selectors[] = $this->parserSelectorNode($stream, $isArgument);
 
             if ($stream->getPeek()->isDelimiter([','])) {
                 $stream->getNext();
@@ -106,15 +121,19 @@ class Parser implements ParserInterface
         return $selectors;
     }
 
-    private function parserSelectorNode(TokenStream $stream): Node\SelectorNode
+    private function parserSelectorNode(TokenStream $stream, bool $isArgument = false): Node\SelectorNode
     {
-        [$result, $pseudoElement] = $this->parseSimpleSelector($stream);
+        [$result, $pseudoElement] = $this->parseSimpleSelector($stream, false, $isArgument);
 
         while (true) {
             $stream->skipWhitespace();
             $peek = $stream->getPeek();
 
-            if ($peek->isFileEnd() || $peek->isDelimiter([','])) {
+            if (
+                $peek->isFileEnd()
+                || $peek->isDelimiter([','])
+                || ($isArgument && $peek->isDelimiter([')']))
+            ) {
                 break;
             }
 
@@ -129,7 +148,8 @@ class Parser implements ParserInterface
                 $combinator = ' ';
             }
 
-            [$nextSelector, $pseudoElement] = $this->parseSimpleSelector($stream);
+            $this->countPart();
+            [$nextSelector, $pseudoElement] = $this->parseSimpleSelector($stream, false, $isArgument);
             $result = new Node\CombinedSelectorNode($result, $combinator, $nextSelector);
         }
 
@@ -141,7 +161,7 @@ class Parser implements ParserInterface
      *
      * @throws SyntaxErrorException
      */
-    private function parseSimpleSelector(TokenStream $stream, bool $insideNegation = false): array
+    private function parseSimpleSelector(TokenStream $stream, bool $insideNegation = false, bool $isArgument = false): array
     {
         $stream->skipWhitespace();
 
@@ -154,7 +174,7 @@ class Parser implements ParserInterface
             if ($peek->isWhitespace()
                 || $peek->isFileEnd()
                 || $peek->isDelimiter([',', '+', '>', '~'])
-                || ($insideNegation && $peek->isDelimiter([')']))
+                || ($isArgument && $peek->isDelimiter([')']))
             ) {
                 break;
             }
@@ -162,6 +182,8 @@ class Parser implements ParserInterface
             if (null !== $pseudoElement) {
                 throw SyntaxErrorException::pseudoElementFound($pseudoElement, 'not at the end of a selector');
             }
+
+            $this->countPart();
 
             if ($peek->isHash()) {
                 $result = new Node\HashNode($result, $stream->getNext()->getValue());
@@ -182,7 +204,7 @@ class Parser implements ParserInterface
                 }
 
                 $identifier = $stream->getNextIdentifier();
-                if (\in_array(strtolower($identifier), ['first-line', 'first-letter', 'before', 'after'])) {
+                if (\in_array(strtolower($identifier), ['first-line', 'first-letter', 'before', 'after'], true)) {
                     // Special case: CSS 2.1 pseudo-elements can have a single ':'.
                     // Any new pseudo-element must have two.
                     $pseudoElement = $identifier;
@@ -192,7 +214,7 @@ class Parser implements ParserInterface
 
                 if (!$stream->getPeek()->isDelimiter(['('])) {
                     $result = new Node\PseudoNode($result, $identifier);
-                    if ('Pseudo[Element[*]:scope]' === $result->__toString()) {
+                    if ($result->getSelector() instanceof Node\ElementNode && 'Pseudo[Element[*]:scope]' === $result->__toString()) {
                         $used = \count($stream->getUsed());
                         if (!(2 === $used
                            || 3 === $used && $stream->getUsed()[0]->isWhiteSpace()
@@ -215,7 +237,7 @@ class Parser implements ParserInterface
                         throw SyntaxErrorException::nestedNot();
                     }
 
-                    [$argument, $argumentPseudoElement] = $this->parseSimpleSelector($stream, true);
+                    [$argument, $argumentPseudoElement] = $this->parseSimpleSelector($stream, true, true);
                     $next = $stream->getNext();
 
                     if (null !== $argumentPseudoElement) {
@@ -227,6 +249,24 @@ class Parser implements ParserInterface
                     }
 
                     $result = new Node\NegationNode($result, $argument);
+                } elseif ('is' === strtolower($identifier)) {
+                    $selectors = $this->parseNestedSelectorList($stream, 'is');
+
+                    $next = $stream->getNext();
+                    if (!$next->isDelimiter([')'])) {
+                        throw SyntaxErrorException::unexpectedToken('")"', $next);
+                    }
+
+                    $result = new Node\MatchingNode($result, $selectors);
+                } elseif ('where' === strtolower($identifier)) {
+                    $selectors = $this->parseNestedSelectorList($stream, 'where');
+
+                    $next = $stream->getNext();
+                    if (!$next->isDelimiter([')'])) {
+                        throw SyntaxErrorException::unexpectedToken('")"', $next);
+                    }
+
+                    $result = new Node\SpecificityAdjustmentNode($result, $selectors);
                 } else {
                     $arguments = [];
                     $next = null;
@@ -266,11 +306,36 @@ class Parser implements ParserInterface
         return [$result, $pseudoElement];
     }
 
+    /**
+     * @return Node\SelectorNode[]
+     *
+     * @throws SyntaxErrorException
+     */
+    private function parseNestedSelectorList(TokenStream $stream, string $identifier): array
+    {
+        if ($this->nestingDepth >= self::NESTING_LIMIT) {
+            throw new SyntaxErrorException(\sprintf('Got too deeply nested :%s().', $identifier));
+        }
+
+        ++$this->nestingDepth;
+
+        try {
+            $selectors = $this->parseSelectorList($stream, true);
+        } finally {
+            --$this->nestingDepth;
+        }
+
+        // pseudo-elements are invalid in :is() and :where(), whose forgiving selector list ignores them
+        return array_values(array_filter($selectors, static fn (Node\SelectorNode $selector) => null === $selector->getPseudoElement()));
+    }
+
     private function parseElementNode(TokenStream $stream): Node\ElementNode
     {
         $peek = $stream->getPeek();
 
         if ($peek->isIdentifier() || $peek->isDelimiter(['*'])) {
+            $this->countPart();
+
             if ($peek->isIdentifier()) {
                 $namespace = $stream->getNext()->getValue();
             } else {
@@ -355,5 +420,12 @@ class Parser implements ParserInterface
         }
 
         return new Node\AttributeNode($selector, $namespace, $attribute, $operator, $value->getValue());
+    }
+
+    private function countPart(): void
+    {
+        if (++$this->parts > self::MAX_PARTS) {
+            throw new SyntaxErrorException(\sprintf('CSS selectors cannot have more than %d simple selectors and combinators.', self::MAX_PARTS));
+        }
     }
 }

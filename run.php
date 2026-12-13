@@ -23,7 +23,7 @@ function plugin(): Plugin {
 		$config = array(
 			'MIN_WP_VERSION_SUPPORT_TERMS' => '6.0',
 			'MIN_WP_VERSION'               => '6.6',
-			'MIN_PHP_VERSION'              => '8.1',
+			'MIN_PHP_VERSION'              => '8.2',
 			'MIN_MYSQL_VERSION'            => '',
 			'PLUGIN_PREFIX'                => 'wa',
 			'PLUGIN_NAME'                  => 'Web Archive',

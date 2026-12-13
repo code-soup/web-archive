@@ -1,0 +1,53 @@
+{
+	"name": "codesoup/options",
+	"description": "Framework-agnostic WordPress options manager using custom post types. Supports ACF, custom metaboxes, and extensible integrations.",
+	"homepage": "https://www.codesoup.co",
+	"type": "package",
+	"license": "GPL-3.0-or-later",
+	"support": {
+		"issues": "https://github.com/code-soup/codesoup-options/issues"
+	},
+	"authors": [
+		{
+			"name": "Code Soup",
+			"email": "hi@codesoup.co",
+			"homepage": "https://www.codesoup.co"
+		}
+	],
+	"keywords": [
+		"wordpress",
+		"options",
+		"settings",
+		"custom-post-type",
+		"acf",
+		"metabox",
+		"cmb2",
+		"framework-agnostic",
+		"extensible",
+		"composer-package"
+	],
+	"autoload": {
+		"files": [
+			"includes/class-autoloader.php"
+		]
+	},
+	"require": {
+		"php": ">=8.2.0"
+	},
+	"suggest": {
+		"advanced-custom-fields/advanced-custom-fields-pro": "Optional: Enables ACF location rules and field group management."
+	},
+	"config": {
+		"platform": {
+			"php": "8.2.0"
+		},
+		"allow-plugins": {
+			"composer/installers": true
+		},
+		"sort-packages": true,
+		"optimize-autoloader": true,
+		"platform-check": false
+	},
+	"minimum-stability": "dev",
+	"prefer-stable": true
+}
