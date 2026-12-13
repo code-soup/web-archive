@@ -43,7 +43,9 @@ jobs:
         run: composer wpcs
 
       - name: PHPUnit with coverage
-        run: composer test:coverage -v
+        run: |
+          composer test:coverage -v
+          test -f build/coverage/clover.xml
 
       - name: Coverage gate
         run: composer coverage:check

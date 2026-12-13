@@ -72,11 +72,11 @@
 		"cbf": "vendor/bin/phpcbf",
 		"lint:phpcs": "vendor/bin/phpcs",
 		"lint:phpcbf": "vendor/bin/phpcbf",
-		"test": "phpunit",
-		"test:unit": "phpunit --testsuite unit",
+		"test": "phpunit --configuration phpunit.xml.dist",
+		"test:unit": "phpunit --configuration phpunit.xml.dist --testsuite unit",
 		"test:coverage": [
 			"@php -r \"is_dir('build/coverage') || mkdir('build/coverage', 0777, true);\"",
-			"@php vendor/bin/phpunit --testsuite unit --coverage-clover build/coverage/clover.xml"
+			"phpunit --configuration phpunit.xml.dist --testsuite unit --coverage-clover build/coverage/clover.xml"
 		],
 		"coverage:check": "@php bin/coverage-check.php build/coverage/clover.xml",
 		"phpstan": "phpstan analyse -c phpstan.neon.dist"
