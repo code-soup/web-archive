@@ -59,20 +59,20 @@ final class Snapshot_Record {
 		$source_post = $this->entity->get_source_post();
 		$author      = $this->entity->get_author();
 		$parent_id   = (int) ( $source_post['ID'] ?? $this->entity->get_source_post_id() );
-		$edit_link = $parent_id > 0
+		$edit_link   = $parent_id > 0
 			? admin_url( 'post.php?post=' . $parent_id . '&action=edit' )
 			: '';
 
 		return array(
-			'source_title'   => (string) ( $source_post['post_title'] ?? '' ),
-			'source_type'    => (string) ( $source_post['post_type'] ?? '' ),
+			'source_title'     => (string) ( $source_post['post_title'] ?? '' ),
+			'source_type'      => (string) ( $source_post['post_type'] ?? '' ),
 			'source_permalink' => (string) ( $source_post['permalink'] ?? '' ),
-			'transition'     => $this->format_transition( $source_post ),
-			'captured_at'    => $this->format_captured_at(),
-			'captured_by'    => (string) ( $author['display_name'] ?? '' ),
-			'snapshot_status' => ucfirst( $this->get_status() ),
-			'html_archive'   => $this->has_html_archive() ? $this->get_html_url() : '',
-			'source_edit'    => $edit_link,
+			'transition'       => $this->format_transition( $source_post ),
+			'captured_at'      => $this->format_captured_at(),
+			'captured_by'      => (string) ( $author['display_name'] ?? '' ),
+			'snapshot_status'  => ucfirst( $this->get_status() ),
+			'html_archive'     => $this->has_html_archive() ? $this->get_html_url() : '',
+			'source_edit'      => $edit_link,
 		);
 	}
 

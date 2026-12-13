@@ -17,7 +17,7 @@ defined( 'ABSPATH' ) || defined( 'WPINC' ) || die;
 class Storage_Paths {
 
 	/**
-	 * @param int $source_post_id Published post that was snapshotted.
+	 * @param int      $source_post_id Published post that was snapshotted.
 	 * @param int|null $captured_at Unix timestamp; defaults to now (UTC).
 	 * @return array<string, mixed>
 	 */

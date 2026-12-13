@@ -11,10 +11,10 @@ defined( 'ABSPATH' ) || defined( 'WPINC' ) || die;
 
 return array(
 	'post_type' => array(
-		'type'  => 'checkbox_group',
-		'label' => __( 'Enable for Post Types', 'webarchive' ),
-		'help'  => __( 'Automatically save new version every time post is published.', 'webarchive' ),
-		'options' => array(),
+		'type'     => 'checkbox_group',
+		'label'    => __( 'Enable for Post Types', 'webarchive' ),
+		'help'     => __( 'Automatically save new version every time post is published.', 'webarchive' ),
+		'options'  => array(),
 		'sanitize' => array( 'sanitize_text_field' ),
 	),
 );

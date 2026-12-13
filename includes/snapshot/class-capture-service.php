@@ -33,14 +33,14 @@ final class Capture_Service {
 	private Client $http;
 
 	/**
-	 * @param list<string>         $post_types Enabled source post types.
-	 * @param Client|null          $http       Optional HTTP client (tests).
+	 * @param list<string> $post_types Enabled source post types.
+	 * @param Client|null  $http       Optional HTTP client (tests).
 	 */
 	public function __construct( Repository $repository, Storage_Paths $storage_paths, array $post_types = array(), ?Client $http = null ) {
-		$this->repository     = $repository;
-		$this->storage_paths  = $storage_paths;
-		$this->post_types     = array_values( $post_types );
-		$this->http           = $http ?? new Client(
+		$this->repository    = $repository;
+		$this->storage_paths = $storage_paths;
+		$this->post_types    = array_values( $post_types );
+		$this->http          = $http ?? new Client(
 			array(
 				'http_errors' => false,
 			)
@@ -132,7 +132,7 @@ final class Capture_Service {
 			return;
 		}
 
-		$source = $entity->get_source_post();
+		$source  = $entity->get_source_post();
 		$post_id = (int) ( $source['ID'] ?? 0 );
 		if ( $post_id <= 0 ) {
 			return;

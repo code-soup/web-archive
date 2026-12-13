@@ -1,0 +1,49 @@
+<?xml version="1.0"?>
+<ruleset name="Web Archive CI (coverage scope)">
+	<description>PHPCS for Phase 5 CI — files in the test coverage gate plus tooling.</description>
+
+	<arg value="ps"/>
+	<arg name="cache" value=".phpcs.cache"/>
+	<ini name="memory_limit" value="256M"/>
+	<arg name="basepath" value="./"/>
+	<arg name="extensions" value="php"/>
+
+	<file>includes/autoloader.php</file>
+	<file>includes/options/class-post-type-options.php</file>
+	<file>includes/snapshot</file>
+	<file>includes/snapshots/class-snapshot-record.php</file>
+	<file>bin/coverage-check.php</file>
+
+	<exclude-pattern>*/vendor/*</exclude-pattern>
+
+	<rule ref="WordPress.Files.FileName">
+		<exclude-pattern>includes/autoloader.php</exclude-pattern>
+	</rule>
+
+	<rule ref="WordPress">
+		<exclude name="Generic.Commenting.DocComment.MissingShort"/>
+		<exclude name="Squiz.Commenting.FunctionComment.Missing"/>
+		<exclude name="Squiz.Commenting.FunctionComment.MissingParamTag"/>
+		<exclude name="Squiz.Commenting.FunctionComment.MissingParamComment"/>
+		<exclude name="Squiz.Commenting.FunctionComment.ParamNameNoMatch"/>
+		<exclude name="Squiz.Commenting.FunctionComment.IncorrectTypeHint"/>
+		<exclude name="Squiz.Commenting.VariableComment.Missing"/>
+		<exclude name="Squiz.Commenting.VariableComment.MissingVar"/>
+		<exclude name="WordPress.NamingConventions.PrefixAllGlobals.ShortPrefixPassed"/>
+		<exclude name="WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound"/>
+		<exclude name="Universal.Operators.DisallowShortTernary.Found"/>
+		<exclude name="Universal.CodeAnalysis.StaticInFinalClass.ReturnType"/>
+	</rule>
+
+	<rule ref="WordPress.WP.I18n">
+		<properties>
+			<property name="text_domain" type="array">
+				<element value="webarchive"/>
+			</property>
+		</properties>
+	</rule>
+
+	<config name="minimum_supported_wp_version" value="6.0"/>
+	<config name="testVersion" value="8.1-"/>
+	<rule ref="PHPCompatibilityWP"/>
+</ruleset>

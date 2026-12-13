@@ -12,34 +12,34 @@ declare(strict_types=1);
 
 $clover_path = $argv[1] ?? 'build/coverage/clover.xml';
 
-if (! is_readable($clover_path)) {
-	fwrite(STDERR, "Coverage report not found or unreadable: {$clover_path}\n");
-	exit(1);
+if ( ! is_readable( $clover_path ) ) {
+	fwrite( STDERR, "Coverage report not found or unreadable: {$clover_path}\n" );
+	exit( 1 );
 }
 
 /** @var list<string> $scope_patterns */
-$scope_patterns = require dirname(__DIR__) . '/tests/coverage-scope.php';
+$scope_patterns = require dirname( __DIR__ ) . '/tests/coverage-scope.php';
 
-$root = realpath(dirname(__DIR__));
-if (false === $root) {
-	fwrite(STDERR, "Could not resolve plugin root.\n");
-	exit(1);
+$root = realpath( dirname( __DIR__ ) );
+if ( false === $root ) {
+	fwrite( STDERR, "Could not resolve plugin root.\n" );
+	exit( 1 );
 }
 
-$xml = simplexml_load_file($clover_path);
-if (false === $xml) {
-	fwrite(STDERR, "Invalid Clover XML: {$clover_path}\n");
-	exit(1);
+$xml = simplexml_load_file( $clover_path );
+if ( false === $xml ) {
+	fwrite( STDERR, "Invalid Clover XML: {$clover_path}\n" );
+	exit( 1 );
 }
 
-$in_scope = static function (string $relative_path) use ($scope_patterns): bool {
-	foreach ($scope_patterns as $pattern) {
-		if ($pattern === $relative_path) {
+$in_scope = static function ( string $relative_path ) use ( $scope_patterns ): bool {
+	foreach ( $scope_patterns as $pattern ) {
+		if ( $pattern === $relative_path ) {
 			return true;
 		}
 
-		$regex = '#^' . str_replace('\*', '[^/]+', preg_quote($pattern, '#')) . '$#';
-		if (1 === preg_match($regex, $relative_path)) {
+		$regex = '#^' . str_replace( '\*', '[^/]+', preg_quote( $pattern, '#' ) ) . '$#';
+		if ( 1 === preg_match( $regex, $relative_path ) ) {
 			return true;
 		}
 	}
@@ -49,23 +49,23 @@ $in_scope = static function (string $relative_path) use ($scope_patterns): bool 
 
 $failures = array();
 
-foreach ($xml->project->file as $file) {
-	$path = (string) $file['name'];
+foreach ( $xml->project->file as $coverage_file ) {
+	$coverage_path = (string) $coverage_file['name'];
 
-	if (str_starts_with($path, $root)) {
-		$relative = ltrim(substr($path, strlen($root)), '/\\');
+	if ( str_starts_with( $coverage_path, $root ) ) {
+		$relative = ltrim( substr( $coverage_path, strlen( $root ) ), '/\\' );
 	} else {
-		$relative = ltrim(str_replace('\\', '/', $path), '/');
+		$relative = ltrim( str_replace( '\\', '/', $coverage_path ), '/' );
 	}
 
-	if (! $in_scope($relative)) {
+	if ( ! $in_scope( $relative ) ) {
 		continue;
 	}
 
-	$statements = (int) $file->metrics['statements'];
-	$covered    = (int) $file->metrics['coveredstatements'];
+	$statements = (int) $coverage_file->metrics['statements'];
+	$covered    = (int) $coverage_file->metrics['coveredstatements'];
 
-	if ($statements > 0 && $covered < $statements) {
+	if ( $statements > 0 && $covered < $statements ) {
 		$failures[] = sprintf(
 			'%s: %d/%d lines covered',
 			$relative,
@@ -75,13 +75,13 @@ foreach ($xml->project->file as $file) {
 	}
 }
 
-if ($failures) {
-	fwrite(STDERR, "Coverage gate failed (100% required on scoped files):\n");
-	foreach ($failures as $line) {
-		fwrite(STDERR, "  - {$line}\n");
+if ( $failures ) {
+	fwrite( STDERR, "Coverage gate failed (100% required on scoped files):\n" );
+	foreach ( $failures as $line ) {
+		fwrite( STDERR, "  - {$line}\n" );
 	}
-	exit(1);
+	exit( 1 );
 }
 
-fwrite(STDOUT, "Coverage gate passed for " . count($scope_patterns) . " scope pattern(s).\n");
-exit(0);
+fwrite( STDOUT, 'Coverage gate passed for ' . count( $scope_patterns ) . " scope pattern(s).\n" );
+exit( 0 );
