@@ -32,6 +32,7 @@ const WebArchiveManager = () => {
 		page: 1,
 		per_page: 15,
 		search: '',
+		status: 'pending',
 	});
 
 	const updateSnapshots = useCallback(() => {
@@ -53,21 +54,42 @@ const WebArchiveManager = () => {
 	};
 
 	const handlePageSelect = (pageNumber) => {
-		setArgs({ ...args, page: pageNumber }); // Reset to page 1 on new search
+		setArgs({ ...args, page: pageNumber });
+	};
+
+	const handleStatusFilter = (event) => {
+		setArgs({ ...args, status: event.target.value, page: 1 });
 	};
 
 	return (
-		<div className='wrap'>
-			<h1 className='wp-heading-inline'>WebArchive Manager</h1>
-			<hr className='wp-header-end' />
-			<SnapshotSearch onSearch={handleSearch} />
+		<div className='wrap wa-pico'>
+			<header>
+				<h1>Web Archive Manager</h1>
+				<p>Review capture queue and published HTML archives.</p>
+			</header>
+			<div className='wa-manager-toolbar'>
+				<SnapshotSearch onSearch={handleSearch} />
+				<label htmlFor='wa-status-filter'>
+					Archive status
+					<select
+						id='wa-status-filter'
+						value={args.status}
+						onChange={handleStatusFilter}
+					>
+						<option value='pending'>Queued (pending)</option>
+						<option value='publish'>Published</option>
+						<option value='any'>All</option>
+					</select>
+				</label>
+			</div>
 			<table className='wp-list-table widefat striped table-view-list posts'>
 				<thead>
 					<tr>
 						<th>Modified</th>
 						<th>Page Title</th>
 						<th>Page URL</th>
-						<th>Status</th>
+						<th>Archive</th>
+						<th>Change</th>
 						<th>Modified by</th>
 						<th>Actions</th>
 					</tr>
