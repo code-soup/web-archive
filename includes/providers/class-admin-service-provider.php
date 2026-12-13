@@ -17,10 +17,8 @@ use CodeSoup\WebArchive\Core\Assets;
 use CodeSoup\WebArchive\Core\Container;
 use CodeSoup\WebArchive\Core\Hooker;
 use CodeSoup\WebArchive\Core\Plugin;
-use CodeSoup\WebArchive\Core\Settings_Page;
-
 /**
- * Admin assets and settings UI.
+ * Admin assets.
  */
 class AdminServiceProvider extends AbstractServiceProvider {
 
@@ -38,13 +36,6 @@ class AdminServiceProvider extends AbstractServiceProvider {
 				);
 			}
 		);
-
-		$this->container->singleton(
-			'settings_page',
-			function ( Container $container ): Settings_Page {
-				return new Settings_Page( $container->get( 'hooker' ) );
-			}
-		);
 	}
 
 	public function boot(): void {
@@ -55,6 +46,5 @@ class AdminServiceProvider extends AbstractServiceProvider {
 		}
 
 		$this->container->get( 'admin' )->init();
-		$this->container->get( 'settings_page' );
 	}
 }

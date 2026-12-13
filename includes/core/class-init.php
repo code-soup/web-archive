@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CodeSoup\WebArchive\Core;
 
+use CodeSoup\WebArchive\Options\Post_Type_Options;
 use CodeSoup\WebArchive\Traits\HelpersTrait;
 
 defined( 'ABSPATH' ) || defined( 'WPINC' ) || die;
@@ -22,11 +23,14 @@ class Init {
 
 	private Hooker $hooker;
 
+	private Post_Type_Options $post_type_options;
+
 	/** @var array<int, string> */
 	private array $types;
 
-	public function __construct( Hooker $hooker ) {
-		$this->hooker = $hooker;
+	public function __construct( Hooker $hooker, Post_Type_Options $post_type_options ) {
+		$this->hooker             = $hooker;
+		$this->post_type_options  = $post_type_options;
 
 		$this->hooker->add_action( 'init', $this );
 		$this->hooker->add_action( 'admin_menu', $this );
@@ -45,7 +49,11 @@ class Init {
 			return;
 		}
 
-		$snap = new Snapshot();
+		$snap = new Snapshot(
+			array(
+				'post_types' => $this->post_type_options->get_enabled_post_types(),
+			)
+		);
 		$snap->create_log_entry( $new_status, $old_status, $post );
 	}
 

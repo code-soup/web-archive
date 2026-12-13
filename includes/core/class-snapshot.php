@@ -24,21 +24,11 @@ class Snapshot {
 
     public function __construct( $args = array() )
     {
-        $this->args       = $args;
-        $this->post_types = array(
-            'document',
-            'drops',
-            'free',
-            'learn',
-            'news',
-            'page',
-            'partnership',
-            'post',
-            'talks',
-            'tools',
-            'town-hall',
-            'updates',
-        );
+        $this->args = $args;
+
+        if ( ! empty( $args['post_types'] ) && is_array( $args['post_types'] ) ) {
+            $this->post_types = array_values( $args['post_types'] );
+        }
 
 
         /**

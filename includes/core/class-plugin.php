@@ -11,6 +11,7 @@ namespace CodeSoup\WebArchive\Core;
 
 use CodeSoup\WebArchive\Providers\AdminServiceProvider;
 use CodeSoup\WebArchive\Providers\CoreServiceProvider;
+use CodeSoup\WebArchive\Providers\OptionsServiceProvider;
 use CodeSoup\WebArchive\Traits\RequirementChecksTrait;
 
 defined( 'ABSPATH' ) || defined( 'WPINC' ) || die;
@@ -42,6 +43,7 @@ final class Plugin {
 	 * @var array<int, class-string>
 	 */
 	protected array $providers = array(
+		OptionsServiceProvider::class,
 		CoreServiceProvider::class,
 		AdminServiceProvider::class,
 	);
@@ -183,7 +185,7 @@ final class Plugin {
 		$definitions = array(
 			'MIN_WP_VERSION_SUPPORT_TERMS' => $this->config['MIN_WP_VERSION_SUPPORT_TERMS'] ?? '6.0',
 			'MIN_WP_VERSION'               => $this->config['MIN_WP_VERSION'] ?? '6.0',
-			'MIN_PHP_VERSION'              => $this->config['MIN_PHP_VERSION'] ?? '8.1',
+			'MIN_PHP_VERSION'              => $this->config['MIN_PHP_VERSION'] ?? '8.2',
 			'MIN_MYSQL_VERSION'            => $this->config['MIN_MYSQL_VERSION'] ?? '',
 			'PLUGIN_PREFIX'                => $this->config['PLUGIN_PREFIX'] ?? 'wa',
 			'PLUGIN_NAME'                  => $this->config['PLUGIN_NAME'] ?? 'Web Archive',
