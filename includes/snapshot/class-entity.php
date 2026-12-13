@@ -55,7 +55,7 @@ final class Entity extends Abstract_Entity {
 			return $entity;
 		}
 
-		$author = array();
+		$author  = array();
 		$excerpt = trim( (string) $post->post_excerpt );
 		if ( '' !== $excerpt ) {
 			$decoded_author = json_decode( $excerpt, true );

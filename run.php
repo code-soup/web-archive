@@ -12,6 +12,8 @@ use CodeSoup\WebArchive\Core\Plugin;
 defined( 'ABSPATH' ) || defined( 'WPINC' ) || die;
 
 /**
+ * Returns the plugin singleton.
+ *
  * @return Plugin
  */
 function plugin(): Plugin {

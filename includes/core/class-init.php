@@ -38,10 +38,10 @@ class Init {
 		Capture_Service $capture_service,
 		Repository $snapshot_repository
 	) {
-		$this->hooker                = $hooker;
-		$this->post_type_options     = $post_type_options;
-		$this->capture_service       = $capture_service;
-		$this->snapshot_repository   = $snapshot_repository;
+		$this->hooker              = $hooker;
+		$this->post_type_options   = $post_type_options;
+		$this->capture_service     = $capture_service;
+		$this->snapshot_repository = $snapshot_repository;
 
 		$this->hooker->add_action( 'init', $this );
 		$this->hooker->add_action( 'admin_menu', $this );

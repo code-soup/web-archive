@@ -198,4 +198,3 @@ class Autoloader {
 		return $filename;
 	}
 }
-
