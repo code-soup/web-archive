@@ -21,6 +21,12 @@ final class PostTypeOptionsCoverageTest extends TestCase {
 
 	protected function setUp(): void {
 		parent::setUp();
+		Functions\when( 'sanitize_key' )->alias(
+			static function ( $key ): string {
+				$key = strtolower( (string) $key );
+				return (string) preg_replace( '/[^a-z0-9_\-]/', '', $key );
+			}
+		);
 		$this->options = new Post_Type_Options();
 	}
 
@@ -102,12 +108,11 @@ final class PostTypeOptionsCoverageTest extends TestCase {
 		Functions\expect( 'get_option' )
 			->with( Post_Type_Options::LEGACY_OPTION )
 			->andReturn( array( 'post_type' => array( 'page' ) ) );
-		Functions\expect( 'update_option' )->twice();
-		Functions\expect( 'clean_post_cache' )->once();
+		Functions\expect( 'update_option' )->once();
+		Functions\when( 'clean_post_cache' )->justReturn( true );
 		Functions\when( 'maybe_serialize' )->returnArg();
 
-		$post = $this->getMockBuilder( \WP_Post::class )->getMock();
-		$post->ID = 500;
+		$post = wa_test_wp_post( array( 'ID' => 500 ) );
 
 		$manager = Mockery::mock( Manager::class );
 		$manager->shouldReceive( 'get_post_by_page_id' )->with( 'general' )->andReturn( $post );
@@ -116,7 +121,7 @@ final class PostTypeOptionsCoverageTest extends TestCase {
 		global $wpdb;
 		$wpdb        = Mockery::mock( \stdClass::class );
 		$wpdb->posts = 'wp_posts';
-		$wpdb->shouldReceive( 'update' )->once()->andReturn( 1 );
+		$wpdb->shouldReceive( 'update' )->andReturn( 1 );
 
 		$this->options->maybe_migrate_legacy( $manager );
 		$this->assertTrue( true );

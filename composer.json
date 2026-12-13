@@ -19,11 +19,7 @@
 		"web-archive",
 		"snapshots"
 	],
-	"autoload": {
-		"files": [
-			"includes/autoloader.php"
-		]
-	},
+	"autoload": {},
 	"autoload-dev": {
 		"psr-4": {
 			"CodeSoup\\WebArchive\\Tests\\": "tests/"

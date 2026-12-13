@@ -53,8 +53,10 @@ final class Capture_Service {
 			define( 'FS_CHMOD_FILE', ( 0644 & ~ umask() ) );
 		}
 
-		require_once ABSPATH . 'wp-admin/includes/class-wp-filesystem-base.php';
-		require_once ABSPATH . 'wp-admin/includes/class-wp-filesystem-direct.php';
+		if ( ! class_exists( 'WP_Filesystem_Direct', false ) ) {
+			require_once ABSPATH . 'wp-admin/includes/class-wp-filesystem-base.php';
+			require_once ABSPATH . 'wp-admin/includes/class-wp-filesystem-direct.php';
+		}
 	}
 
 	public function create_log_entry( string $new_status, string $old_status, \WP_Post $post ): void {

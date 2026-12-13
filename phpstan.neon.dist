@@ -1,4 +1,6 @@
 parameters:
+	parallel:
+		maximumNumberOfProcesses: 1
 	level: 6
 	paths:
 		- includes

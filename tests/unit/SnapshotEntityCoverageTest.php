@@ -15,15 +15,18 @@ use PHPUnit\Framework\TestCase;
 final class SnapshotEntityCoverageTest extends TestCase {
 
 	public function test_from_post_handles_schema_version_payload(): void {
-		$post = $this->getMockBuilder( \WP_Post::class )->getMock();
-		$post->ID           = 1;
-		$post->post_type    = 'snapshot';
-		$post->post_content = wp_json_encode(
+		$post = wa_test_wp_post(
 			array(
-				'schema_version' => 1,
-				'source'         => array( 'ID' => 3 ),
-				'author'         => array( 'display_name' => 'A' ),
-				'captured_at'    => 9,
+				'ID'           => 1,
+				'post_type'    => 'snapshot',
+				'post_content' => json_encode(
+					array(
+						'schema_version' => 1,
+						'source'         => array( 'ID' => 3 ),
+						'author'         => array( 'display_name' => 'A' ),
+						'captured_at'    => 9,
+					)
+				),
 			)
 		);
 
@@ -82,9 +85,12 @@ final class SnapshotEntityCoverageTest extends TestCase {
 	}
 
 	public function test_post_status_and_archive_url_from_wp_post(): void {
-		$post = $this->getMockBuilder( \WP_Post::class )->getMock();
-		$post->post_status = 'publish';
-		$post->guid        = 'https://example.test/snap/index.html';
+		$post = wa_test_wp_post(
+			array(
+				'post_status' => 'publish',
+				'guid'        => 'https://example.test/snap/index.html',
+			)
+		);
 
 		$entity = Entity::from_array(
 			array(

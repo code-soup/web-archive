@@ -15,23 +15,26 @@ use PHPUnit\Framework\TestCase;
 final class SnapshotEntityTest extends TestCase {
 
 	public function test_from_post_decodes_legacy_json_shape(): void {
-		$post              = $this->getMockBuilder( \WP_Post::class )->getMock();
-		$post->ID          = 99;
-		$post->post_type   = 'snapshot';
-		$post->post_status = 'pending';
-		$post->post_title  = '1700000001';
-		$post->post_parent = 12;
-		$post->post_content = wp_json_encode(
+		$post = wa_test_wp_post(
 			array(
-				'ID'         => 12,
-				'post_title' => 'Page',
-				'permalink'  => 'https://example.test/page/',
-			)
-		);
-		$post->post_excerpt = wp_json_encode(
-			array(
-				'display_name' => 'Admin',
-				'ID'           => 1,
+				'ID'           => 99,
+				'post_type'    => 'snapshot',
+				'post_status'  => 'pending',
+				'post_title'   => '1700000001',
+				'post_parent'  => 12,
+				'post_content' => json_encode(
+					array(
+						'ID'         => 12,
+						'post_title' => 'Page',
+						'permalink'  => 'https://example.test/page/',
+					)
+				),
+				'post_excerpt' => json_encode(
+					array(
+						'display_name' => 'Admin',
+						'ID'           => 1,
+					)
+				),
 			)
 		);
 

@@ -15,33 +15,35 @@ use PHPUnit\Framework\TestCase;
 final class SnapshotRecordTest extends TestCase {
 
 	public function test_from_post_returns_null_for_other_post_types(): void {
-		$post = $this->getMockBuilder( \WP_Post::class )->getMock();
-		$post->post_type = 'post';
+		$post = wa_test_wp_post( array( 'post_type' => 'post' ) );
 
 		$this->assertNull( Snapshot_Record::from_post( $post ) );
 	}
 
 	public function test_get_render_schema_includes_decoded_fields(): void {
-		$post              = $this->getMockBuilder( \WP_Post::class )->getMock();
-		$post->ID          = 42;
-		$post->post_type   = 'snapshot';
-		$post->post_status = 'pending';
-		$post->post_title  = '1700000000';
-		$post->post_parent = 7;
-		$post->guid        = 'https://example.test/snapshots/index.html';
-		$post->post_content = wp_json_encode(
+		$post = wa_test_wp_post(
 			array(
-				'ID'          => 7,
-				'post_title'  => 'Hello',
-				'post_type'   => 'page',
-				'permalink'   => 'https://example.test/hello/',
-				'old_status'  => 'draft',
-				'new_status'  => 'publish',
-			)
-		);
-		$post->post_excerpt = wp_json_encode(
-			array(
-				'display_name' => 'Editor',
+				'ID'           => 42,
+				'post_type'    => 'snapshot',
+				'post_status'  => 'pending',
+				'post_title'   => '1700000000',
+				'post_parent'  => 7,
+				'guid'         => 'https://example.test/snapshots/index.html',
+				'post_content' => json_encode(
+					array(
+						'ID'         => 7,
+						'post_title' => 'Hello',
+						'post_type'  => 'page',
+						'permalink'  => 'https://example.test/hello/',
+						'old_status' => 'draft',
+						'new_status' => 'publish',
+					)
+				),
+				'post_excerpt' => json_encode(
+					array(
+						'display_name' => 'Editor',
+					)
+				),
 			)
 		);
 

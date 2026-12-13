@@ -25,7 +25,15 @@ if (! defined('WP_CONTENT_URL')) {
 	define('WP_CONTENT_URL', 'https://example.test/wp-content');
 }
 
-require_once $root . '/vendor/php-stubs/wordpress-stubs/wordpress-stubs.php';
+if (! defined('OBJECT')) {
+	define('OBJECT', 'OBJECT');
+}
+
 require_once $root . '/vendor/autoload.php';
+require_once $root . '/vendor/brain/monkey/inc/patchwork-loader.php';
+require_once $root . '/vendor/php-stubs/wordpress-stubs/wordpress-stubs.php';
+require_once $root . '/includes/autoloader.php';
+require_once $root . '/tests/support/wp-post-factory.php';
+require_once $root . '/tests/fixtures/Foreign_Entity.php';
 
 \CodeSoup\WebArchive\Autoloader::register($root);

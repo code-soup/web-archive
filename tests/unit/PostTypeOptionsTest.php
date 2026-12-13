@@ -9,8 +9,9 @@ declare(strict_types=1);
 
 namespace CodeSoup\WebArchive\Tests\Unit;
 
+use Brain\Monkey\Functions;
 use CodeSoup\WebArchive\Options\Post_Type_Options;
-use PHPUnit\Framework\TestCase;
+use CodeSoup\WebArchive\Tests\TestCase;
 
 final class PostTypeOptionsTest extends TestCase {
 
@@ -18,6 +19,12 @@ final class PostTypeOptionsTest extends TestCase {
 
 	protected function setUp(): void {
 		parent::setUp();
+		Functions\when( 'sanitize_key' )->alias(
+			static function ( $key ): string {
+				$key = strtolower( (string) $key );
+				return (string) preg_replace( '/[^a-z0-9_\-]/', '', $key );
+			}
+		);
 		$this->options = new Post_Type_Options();
 	}
 
@@ -51,7 +58,7 @@ final class PostTypeOptionsTest extends TestCase {
 
 	public function test_extract_enabled_post_types_reads_options_array(): void {
 		$data = array(
-			'post_type' => array( 'post', 'invalid slug', 'page' ),
+			'post_type' => array( 'post', '!!!', 'page' ),
 		);
 
 		$this->assertSame(
