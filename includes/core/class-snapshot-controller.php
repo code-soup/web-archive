@@ -1,142 +1,124 @@
 <?php
+/**
+ * REST API for snapshot listing (dashboard).
+ *
+ * @package CodeSoup\WebArchive
+ */
+
+declare( strict_types=1 );
 
 namespace CodeSoup\WebArchive\Core;
 
-// Exit if accessed directly
-defined( 'WPINC' ) || die;
+defined( 'ABSPATH' ) || defined( 'WPINC' ) || die;
 
 /**
- * Use built in WordPress classes
+ * Read-only snapshot collection endpoint for the React manager.
  */
-require_once ( ABSPATH . '/wp-admin/includes/file.php' );
-
 class SnapshotController {
 
-    use \CodeSoup\WebArchive\Traits\HelpersTrait;
+	public function register_routes(): void {
+		register_rest_route(
+			'web-archive/v1',
+			'/snapshots',
+			array(
+				array(
+					'methods'             => \WP_REST_Server::READABLE,
+					'callback'            => array( $this, 'get_items' ),
+					'permission_callback' => array( $this, 'get_items_permissions_check' ),
+					'args'                => $this->get_collection_params(),
+				),
+			)
+		);
+	}
 
-    public function __construct() {
-        // Do something if required
-    }
+	public function get_items( \WP_REST_Request $request ) {
+		$params = $request->get_params();
 
-    /**
-     * Register route for file uploads from remote repository
-     */
-    public function register_routes() {
+		$post_status = 'pending';
+		if ( ! empty( $params['status'] ) && 'any' !== $params['status'] ) {
+			$post_status = sanitize_key( (string) $params['status'] );
+		}
 
-        register_rest_route(
-            'web-archive/v1',
-            '/snapshots',
-            array(
-                array(
-                    'methods'             => \WP_REST_Server::READABLE,
-                    'callback'            => array($this, 'get_items'),
-                    'permission_callback' => array($this, 'get_items_permissions_check'),
-                ),
-            )
-        );
-    }
+		$args = array(
+			'paged'          => empty( $params['page'] ) ? 1 : (int) $params['page'],
+			'posts_per_page' => empty( $params['per_page'] ) ? 15 : (int) $params['per_page'],
+			'post_type'      => 'snapshot',
+			'post_status'    => $post_status,
+			'orderby'        => 'date',
+			'order'          => 'DESC',
+		);
 
+		if ( ! empty( $params['search'] ) ) {
+			$args['s']           = sanitize_text_field( (string) $params['search'] );
+			$args['post_status'] = 'any';
+		}
 
+		$snapshots = new \WP_Query( $args );
 
+		$data = array(
+			'posts' => array(),
+			'pages' => (int) $snapshots->max_num_pages,
+			'found' => (int) $snapshots->found_posts,
+		);
 
-    public function get_items( \WP_REST_Request $request ) {
-        
-        $params    = $request->get_params();
-        $response  = array();
-        $data      = array(
-            'posts' => array(),
-            'pages' => 1,
-            'found' => 0,
-        );
+		foreach ( $snapshots->posts as $wp_post ) {
+			if ( ! $wp_post instanceof \WP_Post ) {
+				continue;
+			}
 
-        // Query args
-        $args = array(
-            'paged'          => empty($params['page']) ? 1 : $params['page'],
-            'posts_per_page' => empty($params['per_page']) ? 15 : $params['per_page'],
-            'post_type'      => 'snapshot',
-            'post_status'    => empty($params['status']) ? 'pending' : $params['page'],
-        );
+			$data['posts'][] = array(
+				'id'     => $wp_post->ID,
+				'time'   => $wp_post->post_title,
+				'url'    => $wp_post->guid,
+				'status' => $wp_post->post_status,
+				'post'   => json_decode( $wp_post->post_content, true ),
+				'user'   => json_decode( $wp_post->post_excerpt, true ),
+			);
+		}
 
-        // Search string
-        if ( ! empty($params['search']) )
-        {
-            $args['s']           = $params['search'];
-            $args['post_status'] = 'any';
-        }
+		return rest_ensure_response( $data );
+	}
 
-        $snapshots = new \WP_Query($args);
+	public function get_items_permissions_check( \WP_REST_Request $request ): bool { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter
+		$wp_user = wp_get_current_user();
 
-        if ( $snapshots->have_posts() )
-        {
-            foreach( $snapshots->posts as $wp_post ) {
-                
-                $_post = array(
-                    'id'   => $wp_post->ID,
-                    'time' => $wp_post->post_title,
-                    'url'  => $wp_post->guid,
-                    'post' => json_decode( $wp_post->post_content, true ),
-                    'user' => json_decode( $wp_post->post_excerpt, true ),
-                );
+		if ( ! empty( $wp_user->ID ) ) {
+			return $wp_user->has_cap( 'manage_snapshots' );
+		}
 
-                
-                $data['posts'][] = $_post;
-            }
+		return false;
+	}
 
-            $data['pages'] = $snapshots->max_num_pages;
-            $data['found'] = $snapshots->found_posts;
-        }
-
-        return rest_ensure_response( $data );
-    }
-
-
-    /**
-     * Validate user permissions when trying to deploy from docker
-     */
-    public function get_items_permissions_check( \WP_REST_Request $request ) {
-
-        $wp_user = wp_get_current_user();
-
-        if ( ! empty($wp_user) )
-        {
-            return $wp_user->has_cap('manage_snapshots');
-        }
-
-        return false;
-    }
-
-
-    /**
-     * Get the query params for collections
-     *
-     * @return array
-     */
-    public function get_collection_params() {
-        return array(
-            'page'     => array(
-                'description'       => 'Current page of the collection.',
-                'type'              => 'integer',
-                'min'               => 1,
-                'default'           => 1,
-                'sanitize_callback' => 'absint',
-            ),
-            'per_page' => array(
-                'description'       => 'Maximum number of items to be returned in result set.',
-                'type'              => 'integer',
-                'min'               => '1',
-                'default'           => 20,
-                'sanitize_callback' => 'absint',
-            ),
-            'search'   => array(
-                'description'       => 'Limit results to those matching a string.',
-                'type'              => 'string',
-                'sanitize_callback' => 'sanitize_text_field',
-            ),
-            'status'   => array(
-                'description'       => 'Snapshot status.',
-                'type'              => 'string',
-                'sanitize_callback' => 'sanitize_text_field',
-            ),
-        );
-    }
+	/**
+	 * @return array<string, array<string, mixed>>
+	 */
+	public function get_collection_params(): array {
+		return array(
+			'page'     => array(
+				'description'       => 'Current page of the collection.',
+				'type'              => 'integer',
+				'minimum'           => 1,
+				'default'           => 1,
+				'sanitize_callback' => 'absint',
+			),
+			'per_page' => array(
+				'description'       => 'Maximum number of items to be returned in result set.',
+				'type'              => 'integer',
+				'minimum'           => 1,
+				'default'           => 15,
+				'sanitize_callback' => 'absint',
+			),
+			'search'   => array(
+				'description'       => 'Limit results to those matching a string.',
+				'type'              => 'string',
+				'sanitize_callback' => 'sanitize_text_field',
+			),
+			'status'   => array(
+				'description'       => 'Snapshot post status (pending, publish, or any).',
+				'type'              => 'string',
+				'default'           => 'pending',
+				'sanitize_callback' => 'sanitize_key',
+			),
+		);
+	}
 }

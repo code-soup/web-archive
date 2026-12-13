@@ -194,6 +194,13 @@ class Snapshot {
 
         $fs->put_contents( "{$this->dirs['json_path']}/meta.json", $_meta );
         $fs->put_contents( "{$this->dirs['json_path']}/post.json", $snapshot->post_content );
+
+        wp_update_post(
+            array(
+                'ID'          => $snapshot_id,
+                'post_status' => 'publish',
+            )
+        );
     }
 
 
