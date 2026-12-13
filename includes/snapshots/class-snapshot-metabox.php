@@ -11,6 +11,7 @@ namespace CodeSoup\WebArchive\Snapshots;
 
 use CodeSoup\MetaboxSchema\Renderer;
 use CodeSoup\WebArchive\Core\Hooker;
+use CodeSoup\WebArchive\Snapshot\Constants;
 
 defined( 'ABSPATH' ) || defined( 'WPINC' ) || die;
 
@@ -36,7 +37,7 @@ final class Snapshot_Metabox {
 			self::METABOX_ID,
 			__( 'Snapshot details', 'webarchive' ),
 			array( $this, 'render' ),
-			'snapshot',
+			Constants::POST_TYPE,
 			'normal',
 			'high'
 		);

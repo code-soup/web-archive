@@ -9,12 +9,20 @@ declare( strict_types=1 );
 
 namespace CodeSoup\WebArchive\Core;
 
+use CodeSoup\WebArchive\Snapshot\Repository;
+
 defined( 'ABSPATH' ) || defined( 'WPINC' ) || die;
 
 /**
  * Read-only snapshot collection endpoint for the React manager.
  */
 class SnapshotController {
+
+	private Repository $repository;
+
+	public function __construct( ?Repository $repository = null ) {
+		$this->repository = $repository ?? new Repository();
+	}
 
 	public function register_routes(): void {
 		register_rest_route(
@@ -53,15 +61,15 @@ class SnapshotController {
 			$args['post_status'] = 'any';
 		}
 
-		$snapshots = new \WP_Query( $args );
+		$result = $this->repository->query_posts( $args );
 
 		$data = array(
 			'posts' => array(),
-			'pages' => (int) $snapshots->max_num_pages,
-			'found' => (int) $snapshots->found_posts,
+			'pages' => $result['pages'],
+			'found' => $result['found'],
 		);
 
-		foreach ( $snapshots->posts as $wp_post ) {
+		foreach ( $result['posts'] as $wp_post ) {
 			if ( ! $wp_post instanceof \WP_Post ) {
 				continue;
 			}
