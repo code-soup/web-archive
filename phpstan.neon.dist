@@ -1,0 +1,13 @@
+parameters:
+	level: 6
+	paths:
+		- includes
+	bootstrapFiles:
+		- vendor/php-stubs/wordpress-stubs/wordpress-stubs.php
+	excludePaths:
+		- includes/index.php
+		- includes/admin/index.php
+		- includes/options/templates/*
+	ignoreErrors:
+		-
+			identifier: missingType.generics

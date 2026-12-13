@@ -30,13 +30,21 @@ final class Capture_Service {
 
 	private Storage_Paths $storage_paths;
 
+	private Client $http;
+
 	/**
-	 * @param list<string> $post_types Enabled source post types.
+	 * @param list<string>         $post_types Enabled source post types.
+	 * @param Client|null          $http       Optional HTTP client (tests).
 	 */
-	public function __construct( Repository $repository, Storage_Paths $storage_paths, array $post_types = array() ) {
+	public function __construct( Repository $repository, Storage_Paths $storage_paths, array $post_types = array(), ?Client $http = null ) {
 		$this->repository     = $repository;
 		$this->storage_paths  = $storage_paths;
 		$this->post_types     = array_values( $post_types );
+		$this->http           = $http ?? new Client(
+			array(
+				'http_errors' => false,
+			)
+		);
 
 		if ( ! defined( 'FS_CHMOD_DIR' ) ) {
 			define( 'FS_CHMOD_DIR', ( 0755 & ~ umask() ) );
@@ -148,17 +156,12 @@ final class Capture_Service {
 	 */
 	private function save_to_disk( int $post_id, array $dirs, \WP_Filesystem_Direct $fs ): void {
 		$permalink = home_url( wp_make_link_relative( get_permalink( $post_id ) ) );
-		$client    = new Client(
-			array(
-				'http_errors' => false,
-			)
-		);
 		$headers   = array(
 			'User-Agent' => "WPWebArchive/{$this->get_plugin_version()}",
 			'X-WP-Nonce' => wp_create_nonce( 'create_snapshot' ),
 		);
 
-		$content = $client->request(
+		$content = $this->http->request(
 			'GET',
 			$permalink,
 			array(

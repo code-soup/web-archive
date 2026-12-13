@@ -16,4 +16,18 @@
 		<const name="ABSPATH" value="/tmp/wordpress/"/>
 		<ini name="error_reporting" value="-1"/>
 	</php>
+
+	<source>
+		<include>
+			<directory suffix=".php">includes</directory>
+		</include>
+		<exclude>
+			<directory>includes/admin</directory>
+			<directory>includes/core</directory>
+			<directory>includes/providers</directory>
+			<directory>includes/options/templates</directory>
+			<file>includes/index.php</file>
+			<file>includes/admin/index.php</file>
+		</exclude>
+	</source>
 </phpunit>
