@@ -5,6 +5,8 @@
 	bootstrap="tests/bootstrap.php"
 	colors="true"
 	cacheDirectory=".phpunit.cache"
+	failOnEmptyTestSuite="true"
+	beStrictAboutTestsThatDoNotTestAnything="true"
 >
 	<testsuites>
 		<testsuite name="unit">

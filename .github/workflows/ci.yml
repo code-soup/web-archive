@@ -43,7 +43,7 @@ jobs:
         run: composer wpcs
 
       - name: PHPUnit with coverage
-        run: composer test:coverage
+        run: composer test:coverage -v
 
       - name: Coverage gate
         run: composer coverage:check
