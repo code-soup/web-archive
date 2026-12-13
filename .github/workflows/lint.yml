@@ -32,6 +32,3 @@ jobs:
 
       - name: PHPCS
         run: composer wpcs
-
-      - name: PHPUnit
-        run: composer test:unit

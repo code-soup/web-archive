@@ -3,7 +3,7 @@
 namespace CodeSoup\WebArchive\Utils;
 
 use GuzzleHttp\Client;
-use GuzzleHttp\Psr7\Uri;
+use GuzzleHttp\Exception\RequestException;
 
 // Exit if accessed directly
 defined('WPINC') || die;
