@@ -32,10 +32,4 @@
 			<file>includes/admin/index.php</file>
 		</exclude>
 	</source>
-
-	<coverage>
-		<report>
-			<clover outputFile="build/coverage/clover.xml"/>
-		</report>
-	</coverage>
 </phpunit>

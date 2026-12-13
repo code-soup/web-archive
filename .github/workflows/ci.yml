@@ -44,8 +44,9 @@ jobs:
 
       - name: PHPUnit with coverage
         run: |
-          composer test:coverage -v
-          test -f build/coverage/clover.xml
+          set -o pipefail
+          composer test:coverage -vvv 2>&1 | tee phpunit.log
+          test -s build/coverage/clover.xml
 
       - name: Coverage gate
         run: composer coverage:check
