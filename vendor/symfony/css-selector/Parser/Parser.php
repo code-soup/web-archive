@@ -57,9 +57,9 @@ class Parser implements ParserInterface
             }
         }
 
-        $joined = trim(implode('', array_map(fn (Token $token) => $token->getValue(), $tokens)));
+        $joined = strtolower(trim(implode('', array_map(static fn (Token $token) => $token->getValue(), $tokens))));
 
-        $int = function ($string) {
+        $int = static function ($string) {
             if (!is_numeric($string)) {
                 throw SyntaxErrorException::stringAsFunctionArgument();
             }
@@ -82,22 +82,18 @@ class Parser implements ParserInterface
         $first = $split[0] ?? null;
 
         return [
-            $first ? ('-' === $first || '+' === $first ? $int($first.'1') : $int($first)) : 1,
+            '' !== $first ? ('-' === $first || '+' === $first ? $int($first.'1') : $int($first)) : 1,
             isset($split[1]) && $split[1] ? $int($split[1]) : 0,
         ];
     }
 
-    private function parseSelectorList(TokenStream $stream, bool $isArgument = false): array
+    private function parseSelectorList(TokenStream $stream): array
     {
         $stream->skipWhitespace();
         $selectors = [];
 
         while (true) {
-            if ($isArgument && $stream->getPeek()->isDelimiter([')'])) {
-                break;
-            }
-
-            $selectors[] = $this->parserSelectorNode($stream, $isArgument);
+            $selectors[] = $this->parserSelectorNode($stream);
 
             if ($stream->getPeek()->isDelimiter([','])) {
                 $stream->getNext();
@@ -110,19 +106,15 @@ class Parser implements ParserInterface
         return $selectors;
     }
 
-    private function parserSelectorNode(TokenStream $stream, bool $isArgument = false): Node\SelectorNode
+    private function parserSelectorNode(TokenStream $stream): Node\SelectorNode
     {
-        [$result, $pseudoElement] = $this->parseSimpleSelector($stream, false, $isArgument);
+        [$result, $pseudoElement] = $this->parseSimpleSelector($stream);
 
         while (true) {
             $stream->skipWhitespace();
             $peek = $stream->getPeek();
 
-            if (
-                $peek->isFileEnd()
-                || $peek->isDelimiter([','])
-                || ($isArgument && $peek->isDelimiter([')']))
-            ) {
+            if ($peek->isFileEnd() || $peek->isDelimiter([','])) {
                 break;
             }
 
@@ -137,7 +129,7 @@ class Parser implements ParserInterface
                 $combinator = ' ';
             }
 
-            [$nextSelector, $pseudoElement] = $this->parseSimpleSelector($stream, false, $isArgument);
+            [$nextSelector, $pseudoElement] = $this->parseSimpleSelector($stream);
             $result = new Node\CombinedSelectorNode($result, $combinator, $nextSelector);
         }
 
@@ -149,7 +141,7 @@ class Parser implements ParserInterface
      *
      * @throws SyntaxErrorException
      */
-    private function parseSimpleSelector(TokenStream $stream, bool $insideNegation = false, bool $isArgument = false): array
+    private function parseSimpleSelector(TokenStream $stream, bool $insideNegation = false): array
     {
         $stream->skipWhitespace();
 
@@ -162,7 +154,7 @@ class Parser implements ParserInterface
             if ($peek->isWhitespace()
                 || $peek->isFileEnd()
                 || $peek->isDelimiter([',', '+', '>', '~'])
-                || ($isArgument && $peek->isDelimiter([')']))
+                || ($insideNegation && $peek->isDelimiter([')']))
             ) {
                 break;
             }
@@ -223,7 +215,7 @@ class Parser implements ParserInterface
                         throw SyntaxErrorException::nestedNot();
                     }
 
-                    [$argument, $argumentPseudoElement] = $this->parseSimpleSelector($stream, true, true);
+                    [$argument, $argumentPseudoElement] = $this->parseSimpleSelector($stream, true);
                     $next = $stream->getNext();
 
                     if (null !== $argumentPseudoElement) {
@@ -235,24 +227,6 @@ class Parser implements ParserInterface
                     }
 
                     $result = new Node\NegationNode($result, $argument);
-                } elseif ('is' === strtolower($identifier)) {
-                    $selectors = $this->parseSelectorList($stream, true);
-
-                    $next = $stream->getNext();
-                    if (!$next->isDelimiter([')'])) {
-                        throw SyntaxErrorException::unexpectedToken('")"', $next);
-                    }
-
-                    $result = new Node\MatchingNode($result, $selectors);
-                } elseif ('where' === strtolower($identifier)) {
-                    $selectors = $this->parseSelectorList($stream, true);
-
-                    $next = $stream->getNext();
-                    if (!$next->isDelimiter([')'])) {
-                        throw SyntaxErrorException::unexpectedToken('")"', $next);
-                    }
-
-                    $result = new Node\SpecificityAdjustmentNode($result, $selectors);
                 } else {
                     $arguments = [];
                     $next = null;
