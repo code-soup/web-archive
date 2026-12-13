@@ -141,7 +141,11 @@ final class Entity extends Abstract_Entity {
 	public function validate_domain(): void {
 		$source = $this->data['source'] ?? array();
 		if ( empty( $source['ID'] ) ) {
-			$this->add_domain_error( 'source', __( 'Source post is required.', 'webarchive' ) );
+			$message = __( 'Source post is required.', 'webarchive' );
+			if ( ! is_string( $message ) || '' === $message ) {
+				$message = 'Source post is required.';
+			}
+			$this->add_domain_error( 'source', $message );
 		}
 	}
 

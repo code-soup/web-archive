@@ -97,7 +97,7 @@ class Post_Type_Options {
 
 			$key = sanitize_key( $slug );
 
-			if ( '' === $key ) {
+			if ( ! is_string( $key ) || '' === $key ) {
 				continue;
 			}
 

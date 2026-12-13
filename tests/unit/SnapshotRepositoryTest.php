@@ -43,13 +43,16 @@ final class SnapshotRepositoryTest extends TestCase {
 	}
 
 	public function test_find_for_rest_list_skips_non_posts(): void {
-		$post = $this->getMockBuilder( \WP_Post::class )->getMock();
-		$post->ID           = 1;
-		$post->post_type    = 'snapshot';
-		$post->post_title   = '99';
-		$post->post_parent  = 5;
-		$post->post_content = wp_json_encode( array( 'ID' => 5, 'post_title' => 'Src' ) );
-		$post->post_excerpt = wp_json_encode( array( 'display_name' => 'A' ) );
+		$post = wa_test_wp_post(
+			array(
+				'ID'           => 1,
+				'post_type'    => 'snapshot',
+				'post_title'   => '99',
+				'post_parent'  => 5,
+				'post_content' => json_encode( array( 'ID' => 5, 'post_title' => 'Src' ) ),
+				'post_excerpt' => json_encode( array( 'display_name' => 'A' ) ),
+			)
+		);
 
 		$query = Mockery::mock( \WP_Query::class );
 		$query->shouldReceive( 'query' )->once()->andReturn( array( $post, 'invalid', null ) );
@@ -114,6 +117,11 @@ final class SnapshotRepositoryTest extends TestCase {
 	}
 
 	public function test_save_delegates_non_snapshot_entity_to_parent(): void {
+		Functions\when( 'wp_json_encode' )->alias(
+			static function ( $data, $options = 0, $depth = 512 ) {
+				return json_encode( $data, $options, $depth );
+			}
+		);
 		Functions\expect( 'wp_insert_post' )->once()->andReturn( 1 );
 		Functions\expect( 'is_wp_error' )->andReturn( false );
 		Functions\expect( 'update_post_meta' )->andReturn( true );
@@ -124,13 +132,16 @@ final class SnapshotRepositoryTest extends TestCase {
 	}
 
 	public function test_find_by_id_attaches_wp_post(): void {
-		$post = $this->getMockBuilder( \WP_Post::class )->getMock();
-		$post->ID           = 10;
-		$post->post_type    = 'snapshot';
-		$post->post_title   = '1';
-		$post->post_parent  = 2;
-		$post->post_content = wp_json_encode( array( 'ID' => 2 ) );
-		$post->post_excerpt = wp_json_encode( array( 'display_name' => 'X' ) );
+		$post = wa_test_wp_post(
+			array(
+				'ID'           => 10,
+				'post_type'    => 'snapshot',
+				'post_title'   => '1',
+				'post_parent'  => 2,
+				'post_content' => json_encode( array( 'ID' => 2 ) ),
+				'post_excerpt' => json_encode( array( 'display_name' => 'X' ) ),
+			)
+		);
 
 		Functions\expect( 'get_post' )->with( 10 )->andReturn( $post );
 

@@ -23,7 +23,7 @@ final class StoragePathsCoverageTest extends TestCase {
 				return 'https://example.test/wp-content' . $path;
 			}
 		);
-		Functions\when( 'home_url' )->returnArg();
+		Functions\when( 'home_url' )->justReturn( 'https://example.test' );
 		Functions\when( 'untrailingslashit' )->returnArg();
 		Functions\when( 'get_stylesheet_directory_uri' )->justReturn( 'https://example.test/wp-content/themes/demo' );
 		Functions\when( 'wp_upload_dir' )->justReturn(

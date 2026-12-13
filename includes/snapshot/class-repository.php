@@ -17,7 +17,7 @@ defined( 'ABSPATH' ) || defined( 'WPINC' ) || die;
 /**
  * Reads and writes snapshot CPT rows without changing legacy JSON shape.
  */
-final class Repository extends Abstract_Entity_Repository {
+class Repository extends Abstract_Entity_Repository {
 
 	protected function get_entity_class(): string {
 		return Entity::class;

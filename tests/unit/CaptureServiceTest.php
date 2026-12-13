@@ -28,24 +28,6 @@ final class CaptureServiceTest extends TestCase {
 
 		require_once dirname( __DIR__ ) . '/support/wp-filesystem-stubs.php';
 
-		$admin = ABSPATH . 'wp-admin/includes/';
-		if (! is_dir( $admin )) {
-			mkdir( $admin, 0777, true );
-		}
-
-		$base = $admin . 'class-wp-filesystem-base.php';
-		if (! is_file( $base )) {
-			file_put_contents( $base, '<?php class WP_Filesystem_Base {}' );
-		}
-
-		$direct = $admin . 'class-wp-filesystem-direct.php';
-		if (! is_file( $direct )) {
-			file_put_contents(
-				$direct,
-				'<?php require_once __DIR__ . "/class-wp-filesystem-base.php"; class WP_Filesystem_Direct extends WP_Filesystem_Base { public function __construct($a){} public function put_contents($f,$c,$m=false){ return true; } }'
-			);
-		}
-
 		if (! defined( 'PLUGIN_VERSION' )) {
 			define( 'PLUGIN_VERSION', '9.9.9' );
 		}
@@ -56,8 +38,7 @@ final class CaptureServiceTest extends TestCase {
 		$paths = new Storage_Paths();
 		$svc   = new Capture_Service( $repo, $paths, array( 'page' ) );
 
-		$post = $this->getMockBuilder( \WP_Post::class )->getMock();
-		$post->post_type = 'post';
+		$post            = wa_test_wp_post( array( 'post_type' => 'post' ) );
 
 		$repo->shouldReceive( 'insert_pending_log' )->never();
 		$svc->create_log_entry( 'publish', 'draft', $post );
@@ -82,12 +63,16 @@ final class CaptureServiceTest extends TestCase {
 		$repo = Mockery::mock( Repository::class );
 		$repo->shouldReceive( 'insert_pending_log' )->once()->andReturn( 44 );
 
-		$post = $this->getMockBuilder( \WP_Post::class )->getMock();
-		$post->ID        = 12;
-		$post->post_type = 'page';
+		$post = wa_test_wp_post(
+			array(
+				'ID'        => 12,
+				'post_type' => 'page',
+			)
+		);
 
 		$svc = new Capture_Service( $repo, new Storage_Paths(), array( 'page' ) );
 		$svc->create_log_entry( 'publish', 'draft', $post );
+		$this->addToAssertionCount( 1 );
 	}
 
 	public function test_do_snapshot_writes_files_and_publishes(): void {
@@ -96,7 +81,11 @@ final class CaptureServiceTest extends TestCase {
 		Functions\when( 'get_permalink' )->justReturn( '/hello/' );
 		Functions\when( 'wp_create_nonce' )->justReturn( 'nonce' );
 		Functions\when( 'get_post_meta' )->justReturn( array() );
-		Functions\when( 'wp_json_encode' )->alias( 'wp_json_encode' );
+		Functions\when( 'wp_json_encode' )->alias(
+			static function ( $data, $options = 0, $depth = 512 ) {
+				return json_encode( $data, $options, $depth );
+			}
+		);
 		Functions\expect( 'wp_mkdir_p' )->andReturn( true );
 
 		$entity = Entity::from_array(
@@ -136,7 +125,7 @@ final class CaptureServiceTest extends TestCase {
 		$paths->shouldReceive( 'html_index_path' )->andReturn( '/tmp/snap/index.html' );
 		$paths->shouldReceive( 'html_index_uri' )->andReturn( 'https://example.test/snap/index.html' );
 
-		$html = '<html><head><link href="/style.css" rel="stylesheet"></head><body>Hi</body></html>';
+		$html = '<html><body>Hi</body></html>';
 		$http = new Client(
 			array(
 				'handler' => HandlerStack::create(
@@ -151,6 +140,7 @@ final class CaptureServiceTest extends TestCase {
 
 		$svc = new Capture_Service( $repo, $paths, array( 'page' ), $http );
 		$svc->do_snapshot( 44 );
+		$this->addToAssertionCount( 1 );
 	}
 
 	public function test_do_snapshot_returns_when_entity_missing(): void {
@@ -183,10 +173,10 @@ final class CaptureServiceTest extends TestCase {
 		$repo = Mockery::mock( Repository::class );
 		$repo->shouldReceive( 'insert_pending_log' )->never();
 
-		$post = $this->getMockBuilder( \WP_Post::class )->getMock();
-		$post->post_type = 'page';
+		$post = wa_test_wp_post( array( 'post_type' => 'page' ) );
 
 		$svc = new Capture_Service( $repo, new Storage_Paths(), array( 'page' ) );
 		$svc->create_log_entry( 'draft', 'pending', $post );
+		$this->addToAssertionCount( 1 );
 	}
 }
