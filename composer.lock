@@ -4,90 +4,27 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "26b391782f58c3b465ac7a494c19cca2",
+    "content-hash": "81ac634c2bb9a6a8a973947f3a4a1789",
     "packages": [
         {
             "name": "codesoup/artifact",
-            "version": "dev-master",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/code-soup/artifact.git",
-                "reference": "2067f65be5df05be674fabe952be265ab60b979e"
-            },
+            "version": "1.0.0",
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/code-soup/artifact/zipball/2067f65be5df05be674fabe952be265ab60b979e",
-                "reference": "2067f65be5df05be674fabe952be265ab60b979e",
-                "shasum": ""
+                "url": "https://api.github.com/repos/code-soup/artifact/zipball/2067f65be5df05be674fabe952be265ab60b979e"
             },
             "require": {
                 "php": ">=8.1"
             },
-            "require-dev": {
-                "brain/monkey": "^2.6",
-                "codesoup/metabox-schema": "^1.3",
-                "dealerdirect/phpcodesniffer-composer-installer": "^1.0",
-                "php-parallel-lint/php-console-highlighter": "^1.0",
-                "php-parallel-lint/php-parallel-lint": "^1.3.1",
-                "phpcompatibility/phpcompatibility-wp": "^2.1",
-                "phpunit/phpunit": "^10.5",
-                "wp-coding-standards/wpcs": "^3.0"
-            },
-            "suggest": {
-                "codesoup/metabox-schema": "Admin UI and schema validation for post edit screens (used by Abstract_Entity_Admin).",
-                "codesoup/options": "Global plugin settings tabs separate from artifact custom post types."
-            },
-            "default-branch": true,
             "type": "library",
             "autoload": {
                 "psr-4": {
                     "CodeSoup\\Artifact\\": "src/"
                 }
             },
-            "autoload-dev": {
-                "psr-4": {
-                    "CodeSoup\\Artifact\\Tests\\": "tests/"
-                }
-            },
-            "scripts": {
-                "lint": [
-                    "@php ./vendor/bin/parallel-lint . -e php --show-deprecated --exclude vendor --exclude .git"
-                ],
-                "lint:phpcs": [
-                    "vendor/bin/phpcs"
-                ],
-                "lint:phpcbf": [
-                    "vendor/bin/phpcbf"
-                ],
-                "test": [
-                    "phpunit"
-                ]
-            },
             "license": [
                 "MIT"
-            ],
-            "authors": [
-                {
-                    "name": "Code Soup",
-                    "email": "hi@codesoup.co",
-                    "homepage": "https://www.codesoup.co"
-                }
-            ],
-            "description": "Artifact is a PHP library for WordPress plugin developers. It gives custom post types a consistent data layer: an Entity wraps WP_Post and a Repository wraps WP_Query. Every project is organized the same way.",
-            "homepage": "https://github.com/code-soup/artifact",
-            "keywords": [
-                "custom-post-type",
-                "entity",
-                "json",
-                "metabox",
-                "repository",
-                "wordpress"
-            ],
-            "support": {
-                "issues": "https://github.com/code-soup/artifact/issues",
-                "source": "https://github.com/code-soup/artifact"
-            },
-            "time": "2026-12-10T10:05:20+00:00"
+            ]
         },
         {
             "name": "codesoup/metabox-schema",
@@ -4555,17 +4492,15 @@
     ],
     "aliases": [],
     "minimum-stability": "dev",
-    "stability-flags": {
-        "codesoup/artifact": 20
-    },
+    "stability-flags": {},
     "prefer-stable": true,
     "prefer-lowest": false,
     "platform": {
         "php": ">=8.2.0"
     },
-    "platform-dev": [],
+    "platform-dev": {},
     "platform-overrides": {
         "php": "8.2.0"
     },
-    "plugin-api-version": "2.6.0"
+    "plugin-api-version": "2.11.0"
 }
