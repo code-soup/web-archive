@@ -76,7 +76,7 @@
 		"test:unit": "phpunit --configuration phpunit.xml.dist --testsuite unit",
 		"test:coverage": [
 			"@php -r \"is_dir('build/coverage') || mkdir('build/coverage', 0777, true);\"",
-			"phpunit --configuration phpunit.xml.dist --testsuite unit --coverage-clover build/coverage/clover.xml"
+			"@php vendor/phpunit/phpunit/phpunit --configuration phpunit.xml.dist --testsuite unit --coverage-clover build/coverage/clover.xml"
 		],
 		"coverage:check": "@php bin/coverage-check.php build/coverage/clover.xml",
 		"phpstan": "phpstan analyse -c phpstan.neon.dist"
