@@ -1,183 +1,153 @@
 <?php
+/**
+ * Core plugin hooks (snapshots, CPT, admin menu).
+ *
+ * @package CodeSoup\WebArchive
+ */
+
+declare( strict_types=1 );
 
 namespace CodeSoup\WebArchive\Core;
 
-// Exit if accessed directly
-defined( 'WPINC' ) || die;
+use CodeSoup\WebArchive\Options\Post_Type_Options;
+use CodeSoup\WebArchive\Snapshot\Capture_Service;
+use CodeSoup\WebArchive\Snapshot\Constants;
+use CodeSoup\WebArchive\Snapshot\Repository;
+use CodeSoup\WebArchive\Traits\HelpersTrait;
 
+defined( 'ABSPATH' ) || defined( 'WPINC' ) || die;
 
 /**
- * @file
- * The admin-specific functionality of the plugin.
- *
- * Defines the plugin name, version, and two examples hooks for how to
- * enqueue the admin-specific stylesheet and JavaScript.
+ * Registers snapshot post type, menus, and capture hooks.
  */
 class Init {
 
-	use \CodeSoup\WebArchive\Traits\HelpersTrait;
+	use HelpersTrait;
 
-	// Main plugin instance.
-	protected static $instance = null;
+	private Hooker $hooker;
 
-	
-	// Assets loader class.
-	protected $assets;
+	private Post_Type_Options $post_type_options;
 
+	private Capture_Service $capture_service;
 
-	private $types;
+	private Repository $snapshot_repository;
 
+	public function __construct(
+		Hooker $hooker,
+		Post_Type_Options $post_type_options,
+		Capture_Service $capture_service,
+		Repository $snapshot_repository
+	) {
+		$this->hooker              = $hooker;
+		$this->post_type_options   = $post_type_options;
+		$this->capture_service     = $capture_service;
+		$this->snapshot_repository = $snapshot_repository;
 
-	/**
-	 * Initialize the class and set its properties.
-	 *
-	 * @since    1.0.0
-	 */
-	public function __construct() {
-
-		// Main plugin instance.
-		$instance     = \CodeSoup\WebArchive\plugin_instance();
-		$hooker       = $instance->get_hooker();
-		$this->assets = $instance->get_assets();
-
-		$hooker->add_action( 'init', $this );
-		$hooker->add_action( 'admin_menu', $this );
-
-		$hooker->add_action( 'transition_post_status', $this, 'transition_post_status', 10, 3 );
-		$hooker->add_action( 'webarchive_create_snapshot', $this, 'webarchive_create_snapshot', 10, 3 );
-
-		$hooker->add_action( 'rest_api_init', $this);
+		$this->hooker->add_action( 'init', $this );
+		$this->hooker->add_action( 'admin_menu', $this );
+		$this->hooker->add_action( 'transition_post_status', $this, 'transition_post_status', 10, 3 );
+		$this->hooker->add_action( 'webarchive_create_snapshot', $this, 'webarchive_create_snapshot', 10, 3 );
+		$this->hooker->add_action( 'rest_api_init', $this );
 	}
 
-	public function rest_api_init() {
+	public function rest_api_init(): void {
+		$rest = new SnapshotController( $this->snapshot_repository );
+		$rest->register_routes();
+	}
 
-        $rest = new SnapshotController();
-        $rest->register_routes();
-    }
+	public function transition_post_status( $new_status, $old_status, $post ): void { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter
+		if ( empty( $post ) ) {
+			return;
+		}
 
+		$this->capture_service->create_log_entry( $new_status, $old_status, $post );
+	}
 
-	/**
-     * Log status transition
-     */
-    public function transition_post_status($new_status, $old_status, $post)
-    {
-    	if ( empty($post) )
-    		return;
+	public function webarchive_create_snapshot( $snapshot_id ): void {
+		if ( empty( $snapshot_id ) ) {
+			return;
+		}
 
-        $snap = new Snapshot();
-        $snap->create_log_entry( $new_status, $old_status, $post );
-    }
+		$this->capture_service->do_snapshot( (int) $snapshot_id );
+	}
 
+	public function init(): void {
+		register_post_type( Constants::POST_TYPE, Constants::get_post_type_args() );
+	}
 
-
-    /**
-     * Create
-     * @param  [type] $post [description]
-     * @param  [type] $time [description]
-     * @return [type]       [description]
-     */
-    public function webarchive_create_snapshot( $snapshot_id ) {
-
-    	if ( empty($snapshot_id) )
-    		return;
-
-        $snap = new Snapshot();
-        $snap->do_snapshot( $snapshot_id );
-    }
-
-	
-	/**
-	 * Register Post types & Taxonomies
-	 */
-	public function init()
-	{
-		/**
-		 * Register Post Types
-		 */
-		$this->types = array(
-			'snapshot',
+	public function admin_menu(): void {
+		add_menu_page(
+			'Web Archive',
+			'Web Archive',
+			'manage_snapshots',
+			'web-archive',
+			array( $this, 'render_dashboard' ),
+			'dashicons-welcome-view-site'
 		);
 
-		foreach ( $this->types as $name )
-		{
-			$args = require_once "{$name}/post-type.php";
-			register_post_type( $name, $args );	
+		add_submenu_page(
+			'web-archive',
+			'Dashboard',
+			'Dashboard',
+			'manage_webarchive',
+			'web-archive',
+			array( $this, 'render_dashboard' )
+		);
+
+		add_submenu_page(
+			'web-archive',
+			__( 'All Snapshots', 'webarchive' ),
+			__( 'All Snapshots', 'webarchive' ),
+			'manage_snapshots',
+			'wa-snapshot-list',
+			array( $this, 'redirect_snapshot_list' )
+		);
+	}
+
+	public function redirect_snapshot_list(): void {
+		wp_safe_redirect( admin_url( 'edit.php?post_type=snapshot' ) );
+		exit;
+	}
+
+	public function render_dashboard(): void {
+		printf( '<div id="web-archive-app" data-theme="light"></div>' );
+	}
+
+	public static function capabilities_setup(): void {
+		$admin_caps = array(
+			'edit_snapshot',
+			'read_snapshot',
+			'delete_snapshot',
+			'edit_snapshots',
+			'edit_others_snapshots',
+			'publish_snapshots',
+			'read_private_snapshots',
+			'delete_snapshots',
+			'delete_private_snapshots',
+			'delete_published_snapshots',
+			'delete_others_snapshots',
+			'edit_private_snapshots',
+			'edit_published_snapshots',
+			'manage_snapshots',
+			'manage_webarchive',
+		);
+
+		add_role( 'compliance_admin', 'Compliance Admin', $admin_caps );
+
+		$manager_caps = array(
+			'edit_snapshot',
+			'read_snapshot',
+			'manage_snapshots',
+		);
+
+		add_role( 'compliance_manager', 'Compliance Manager', $manager_caps );
+
+		$admin_role = get_role( 'administrator' );
+
+		if ( $admin_role ) {
+			foreach ( $admin_caps as $cap ) {
+				$admin_role->add_cap( $cap );
+			}
 		}
-	}
-
-	
-	/**
-	 * Admin menu
-	 */
-	public function admin_menu() {
-
-		add_menu_page(
-	        'Web Archive',
-	        'Web Archive',
-	        'manage_snapshots',
-	        'web-archive',
-	        array( &$this, 'render_dashboard'),
-	        'dashicons-welcome-view-site'
-	    );
-
-	    add_submenu_page(
-	        'web-archive',
-	        'Dashboard',
-	        'Dashboard',
-	        'manage_webarchive',
-	        'web-archive',
-	        array( &$this, 'render_dashboard'),
-	    );
-	}
-
-	function render_dashboard() {
-    	printf('<div id="web-archive-app"></div>');
-	}
-
-
-	/**
-	 * - Generate user roles and capabilities
-	 * - Add custom caps to admin
-	 */
-	public static function capabilities_setup() {
-
-		// Role for Compliance Manager
-        $admin_caps = array(
-            'edit_snapshot',
-            'read_snapshot',
-            'delete_snapshot',
-            'edit_snapshots',
-            'edit_others_snapshots',
-            'publish_snapshots',
-            'read_private_snapshots',
-            'delete_snapshots',
-            'delete_private_snapshots',
-            'delete_published_snapshots',
-            'delete_others_snapshots',
-            'edit_private_snapshots',
-            'edit_published_snapshots',
-            'manage_snapshots',
-            'manage_webarchive',
-        );
-
-        add_role('compliance_admin', 'Compliance Admin', $admin_caps);
-
-        $manager_caps = array(
-            'edit_snapshot',
-            'read_snapshot',
-            'manage_snapshots',
-        );
-
-        add_role('compliance_manager', 'Compliance Manager', $manager_caps);
-
-        // Grant Compliance Manager capabilities to Administrator
-        $admin_role = get_role('administrator');
-
-        if ($admin_role)
-        {
-            foreach ($admin_caps as $cap) {
-                $admin_role->add_cap($cap);
-            }
-        }
 	}
 }

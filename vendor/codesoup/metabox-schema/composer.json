@@ -1,0 +1,51 @@
+{
+    "name": "codesoup/metabox-schema",
+    "description": "Schema-driven form builder system for WordPress. Define fields as PHP arrays, use Renderer class to render forms and sanitize POST data. Use Validator to validate user input against your schema.",
+    "type": "library",
+    "version": "1.3.1",
+    "license": "MIT",
+    "keywords": [
+        "form",
+        "schema",
+        "validation",
+        "renderer",
+        "wordpress",
+        "metabox"
+    ],
+    "homepage": "https://github.com/code-soup/metabox-schema",
+    "support": {
+        "issues": "https://github.com/code-soup/metabox-schema/issues",
+        "source": "https://github.com/code-soup/metabox-schema"
+    },
+    "authors": [
+        {
+            "name": "Code Soup",
+            "email": "hi@codesoup.co"
+        }
+    ],
+    "require": {
+        "php": ">=8.2.0"
+    },
+    "autoload": {
+        "classmap": [
+            "includes/"
+        ]
+    },
+    "archive": {
+        "exclude": [
+            "/examples"
+        ]
+    },
+    "config": {
+        "allow-plugins": {
+            "composer/installers": true
+        },
+        "platform": {
+            "php": "8.2.0"
+        },
+        "sort-packages": true,
+        "optimize-autoloader": true
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true
+}

@@ -52,19 +52,14 @@ class TokenizerPatterns
         $this->quotedStringPattern = '([^\n\r\f\\\\%s]|'.$this->stringEscapePattern.')*';
     }
 
-    public function getNewLineEscapePattern(): string
+    public function getUnescapePattern(): string
     {
-        return '~'.$this->newLineEscapePattern.'~';
+        return '~'.$this->unicodeEscapePattern.'|'.$this->simpleEscapePattern.'~i';
     }
 
-    public function getSimpleEscapePattern(): string
+    public function getStringUnescapePattern(): string
     {
-        return '~'.$this->simpleEscapePattern.'~';
-    }
-
-    public function getUnicodeEscapePattern(): string
-    {
-        return '~'.$this->unicodeEscapePattern.'~i';
+        return '~'.$this->unicodeEscapePattern.'|'.$this->newLineEscapePattern.'|'.$this->simpleEscapePattern.'~i';
     }
 
     public function getIdentifierPattern(): string
@@ -84,6 +79,6 @@ class TokenizerPatterns
 
     public function getQuotedStringPattern(string $quote): string
     {
-        return '~^'.sprintf($this->quotedStringPattern, $quote).'~i';
+        return '~^'.\sprintf($this->quotedStringPattern, $quote).'~i';
     }
 }

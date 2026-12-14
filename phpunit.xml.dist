@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<phpunit
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
+	bootstrap="tests/bootstrap.php"
+	colors="true"
+	cacheDirectory=".phpunit.cache"
+	failOnEmptyTestSuite="true"
+	beStrictAboutTestsThatDoNotTestAnything="true"
+>
+	<testsuites>
+		<testsuite name="unit">
+			<directory suffix="Test.php">tests/unit</directory>
+		</testsuite>
+	</testsuites>
+
+	<php>
+		<const name="ABSPATH" value="/tmp/wordpress/"/>
+		<ini name="error_reporting" value="-1"/>
+	</php>
+
+	<source>
+		<include>
+			<directory suffix=".php">includes</directory>
+		</include>
+		<exclude>
+			<directory>includes/admin</directory>
+			<directory>includes/core</directory>
+			<directory>includes/providers</directory>
+			<directory>includes/options/templates</directory>
+			<file>includes/index.php</file>
+			<file>includes/admin/index.php</file>
+		</exclude>
+	</source>
+</phpunit>
