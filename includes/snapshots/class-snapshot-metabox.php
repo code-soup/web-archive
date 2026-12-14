@@ -57,7 +57,7 @@ final class Snapshot_Metabox {
 			return;
 		}
 
-		echo '<div class="wa-pico wa-snapshot-metabox">';
+		echo '<div class="wa-pico pico wa-snapshot-metabox">';
 		Renderer::render(
 			array(
 				'schema'      => $record->get_render_schema(),

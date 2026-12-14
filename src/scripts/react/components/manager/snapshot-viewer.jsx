@@ -20,7 +20,7 @@ const SnapshotViewer = ({ snapshot, onSnapshotSelect }) => {
 				{hasArchive ? (
 					<iframe title='Snapshot preview' src={snapshot.url}></iframe>
 				) : (
-					<p className='wa-pico'>
+					<p className='wa-pico pico'>
 						HTML archive is not available for this snapshot yet.
 					</p>
 				)}

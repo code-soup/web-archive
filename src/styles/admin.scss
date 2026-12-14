@@ -2,9 +2,7 @@
 
 @import 'base/global';
 
-.wa-pico {
-	@import '@picocss/pico/scss/pico.classless.scss';
-}
+@import '@sveti/blades/css/pico.conditional.css';
 
 .wa-snapshot-metabox {
 	margin-top: 0.5rem;
