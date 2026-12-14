@@ -1,7 +1,4 @@
 <?php
-
-defined('WPINC') || die;
-
 /**
  * Plugin Name: Web Archive
  * Plugin URI: https://github.com/code-soup/web-archive
@@ -15,16 +12,23 @@ defined('WPINC') || die;
  * Text Domain: webarchive
  */
 
-register_activation_hook( __FILE__, function() {
+defined( 'ABSPATH' ) || defined( 'WPINC' ) || die;
 
-    // On activate do this
-    \CodeSoup\WebArchive\Activator::activate();
-});
+if ( ! defined( 'wa_PLUGIN_FILE' ) ) {
+	define( 'wa_PLUGIN_FILE', __FILE__ );
+}
 
-register_deactivation_hook( __FILE__, function () {
-    
-    // On deactivate do that
-    \CodeSoup\WebArchive\Deactivator::deactivate();
-});
+require_once __DIR__ . '/vendor/autoload.php';
+\CodeSoup\WebArchive\Autoloader::register( __DIR__ );
 
-include "run.php";
+register_activation_hook(
+	__FILE__,
+	array( \CodeSoup\WebArchive\Core\Activator::class, 'activate' )
+);
+
+register_deactivation_hook(
+	__FILE__,
+	array( \CodeSoup\WebArchive\Core\Deactivator::class, 'deactivate' )
+);
+
+require_once __DIR__ . '/run.php';
