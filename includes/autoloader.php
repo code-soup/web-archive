@@ -142,8 +142,8 @@ class Autoloader {
 	private static function convert_to_filename( $class_name, $full_class ) {
 		$prefix = self::get_file_prefix( $class_name, $full_class );
 
-		// Convert CamelCase to kebab-case.
-		$filename = self::camel_to_kebab( $class_name );
+		// Convert CamelCase to kebab-case (WordPress-style: underscores become hyphens).
+		$filename = str_replace( '_', '-', self::camel_to_kebab( $class_name ) );
 
 		// Remove suffix from filename if present.
 		$filename = self::remove_suffix( $filename );
@@ -198,4 +198,3 @@ class Autoloader {
 		return $filename;
 	}
 }
-

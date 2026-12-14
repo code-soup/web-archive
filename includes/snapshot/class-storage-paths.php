@@ -14,10 +14,10 @@ defined( 'ABSPATH' ) || defined( 'WPINC' ) || die;
 /**
  * Builds snapshot directory paths under wp-content/web-archive/snapshots.
  */
-final class Storage_Paths {
+class Storage_Paths {
 
 	/**
-	 * @param int $source_post_id Published post that was snapshotted.
+	 * @param int      $source_post_id Published post that was snapshotted.
 	 * @param int|null $captured_at Unix timestamp; defaults to now (UTC).
 	 * @return array<string, mixed>
 	 */
@@ -42,7 +42,9 @@ final class Storage_Paths {
 			'theme_url'     => untrailingslashit( get_stylesheet_directory_uri() ),
 		);
 
-		return array_merge( $paths, wp_upload_dir() );
+		$uploads = wp_upload_dir();
+
+		return array_merge( $paths, is_array( $uploads ) ? $uploads : array() );
 	}
 
 	/**

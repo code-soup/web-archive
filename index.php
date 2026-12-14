@@ -19,6 +19,7 @@ if ( ! defined( 'wa_PLUGIN_FILE' ) ) {
 }
 
 require_once __DIR__ . '/vendor/autoload.php';
+require_once __DIR__ . '/includes/autoloader.php';
 \CodeSoup\WebArchive\Autoloader::register( __DIR__ );
 
 register_activation_hook(

@@ -9,46 +9,33 @@ declare(strict_types=1);
 
 namespace CodeSoup\WebArchive\Tests\Unit;
 
+use Brain\Monkey\Functions;
 use CodeSoup\WebArchive\Snapshot\Storage_Paths;
-use PHPUnit\Framework\TestCase;
+use CodeSoup\WebArchive\Tests\TestCase;
 
 final class StoragePathsTest extends TestCase {
 
 	protected function setUp(): void {
 		parent::setUp();
 
-		if ( ! function_exists( 'content_url' ) ) {
-			function content_url( $path = '' ) {
+		Functions\when( 'content_url' )->alias(
+			static function ( string $path = '' ): string {
 				return 'https://example.test/wp-content' . $path;
 			}
-		}
-		if ( ! function_exists( 'home_url' ) ) {
-			function home_url( $path = '' ) {
-				return 'https://example.test' . $path;
-			}
-		}
-		if ( ! function_exists( 'untrailingslashit' ) ) {
-			function untrailingslashit( $url ) {
-				return rtrim( (string) $url, '/' );
-			}
-		}
-		if ( ! function_exists( 'get_stylesheet_directory_uri' ) ) {
-			function get_stylesheet_directory_uri() {
-				return 'https://example.test/wp-content/themes/demo';
-			}
-		}
-		if ( ! function_exists( 'wp_upload_dir' ) ) {
-			function wp_upload_dir() {
-				return array(
-					'path'   => '/tmp/uploads',
-					'url'    => 'https://example.test/wp-content/uploads',
-					'subdir' => '',
-					'basedir' => '/tmp/uploads',
-					'baseurl' => 'https://example.test/wp-content/uploads',
-					'error'  => false,
-				);
-			}
-		}
+		);
+		Functions\when( 'home_url' )->justReturn( 'https://example.test' );
+		Functions\when( 'untrailingslashit' )->returnArg();
+		Functions\when( 'get_stylesheet_directory_uri' )->justReturn( 'https://example.test/wp-content/themes/demo' );
+		Functions\when( 'wp_upload_dir' )->justReturn(
+			array(
+				'path'    => '/tmp/uploads',
+				'url'     => 'https://example.test/wp-content/uploads',
+				'subdir'  => '',
+				'basedir' => '/tmp/uploads',
+				'baseurl' => 'https://example.test/wp-content/uploads',
+				'error'   => false,
+			)
+		);
 	}
 
 	public function test_for_capture_builds_stable_hierarchy(): void {

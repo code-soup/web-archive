@@ -1,0 +1,11 @@
+parameters:
+	parallel:
+		maximumNumberOfProcesses: 1
+	level: 6
+	paths:
+		- includes/autoloader.php
+		- includes/options/class-post-type-options.php
+		- includes/snapshot
+		- includes/snapshots/class-snapshot-record.php
+	bootstrapFiles:
+		- vendor/php-stubs/wordpress-stubs/wordpress-stubs.php

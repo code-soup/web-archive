@@ -30,13 +30,21 @@ final class Capture_Service {
 
 	private Storage_Paths $storage_paths;
 
+	private Client $http;
+
 	/**
 	 * @param list<string> $post_types Enabled source post types.
+	 * @param Client|null  $http       Optional HTTP client (tests).
 	 */
-	public function __construct( Repository $repository, Storage_Paths $storage_paths, array $post_types = array() ) {
-		$this->repository     = $repository;
-		$this->storage_paths  = $storage_paths;
-		$this->post_types     = array_values( $post_types );
+	public function __construct( Repository $repository, Storage_Paths $storage_paths, array $post_types = array(), ?Client $http = null ) {
+		$this->repository    = $repository;
+		$this->storage_paths = $storage_paths;
+		$this->post_types    = array_values( $post_types );
+		$this->http          = $http ?? new Client(
+			array(
+				'http_errors' => false,
+			)
+		);
 
 		if ( ! defined( 'FS_CHMOD_DIR' ) ) {
 			define( 'FS_CHMOD_DIR', ( 0755 & ~ umask() ) );
@@ -45,8 +53,10 @@ final class Capture_Service {
 			define( 'FS_CHMOD_FILE', ( 0644 & ~ umask() ) );
 		}
 
-		require_once ABSPATH . 'wp-admin/includes/class-wp-filesystem-base.php';
-		require_once ABSPATH . 'wp-admin/includes/class-wp-filesystem-direct.php';
+		if ( ! class_exists( 'WP_Filesystem_Direct', false ) ) {
+			require_once ABSPATH . 'wp-admin/includes/class-wp-filesystem-base.php';
+			require_once ABSPATH . 'wp-admin/includes/class-wp-filesystem-direct.php';
+		}
 	}
 
 	public function create_log_entry( string $new_status, string $old_status, \WP_Post $post ): void {
@@ -122,7 +132,7 @@ final class Capture_Service {
 			return;
 		}
 
-		$source = $entity->get_source_post();
+		$source  = $entity->get_source_post();
 		$post_id = (int) ( $source['ID'] ?? 0 );
 		if ( $post_id <= 0 ) {
 			return;
@@ -148,17 +158,12 @@ final class Capture_Service {
 	 */
 	private function save_to_disk( int $post_id, array $dirs, \WP_Filesystem_Direct $fs ): void {
 		$permalink = home_url( wp_make_link_relative( get_permalink( $post_id ) ) );
-		$client    = new Client(
-			array(
-				'http_errors' => false,
-			)
-		);
 		$headers   = array(
 			'User-Agent' => "WPWebArchive/{$this->get_plugin_version()}",
 			'X-WP-Nonce' => wp_create_nonce( 'create_snapshot' ),
 		);
 
-		$content = $client->request(
+		$content = $this->http->request(
 			'GET',
 			$permalink,
 			array(

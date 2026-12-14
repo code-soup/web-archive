@@ -16,15 +16,15 @@ defined( 'ABSPATH' ) || defined( 'WPINC' ) || die;
  */
 class Post_Type_Options {
 
-	public const MANAGER_KEY     = 'web_archive';
+	public const MANAGER_KEY = 'web_archive';
 
-	public const PAGE_ID         = 'general';
+	public const PAGE_ID = 'general';
 
-	public const LEGACY_OPTION   = 'wa_general';
+	public const LEGACY_OPTION = 'wa_general';
 
-	public const MIGRATION_FLAG  = 'wa_options_migrated_v1';
+	public const MIGRATION_FLAG = 'wa_options_migrated_v1';
 
-	public const FORM_PREFIX     = 'wa_general_settings';
+	public const FORM_PREFIX = 'wa_general_settings';
 
 	/** @var array<int, string> */
 	private const EXCLUDED_TYPES = array( 'attachment', 'snapshot' );
@@ -97,7 +97,7 @@ class Post_Type_Options {
 
 			$key = sanitize_key( $slug );
 
-			if ( '' === $key ) {
+			if ( ! is_string( $key ) || '' === $key ) {
 				continue;
 			}
 

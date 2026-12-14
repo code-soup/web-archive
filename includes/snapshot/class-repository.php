@@ -17,7 +17,7 @@ defined( 'ABSPATH' ) || defined( 'WPINC' ) || die;
 /**
  * Reads and writes snapshot CPT rows without changing legacy JSON shape.
  */
-final class Repository extends Abstract_Entity_Repository {
+class Repository extends Abstract_Entity_Repository {
 
 	protected function get_entity_class(): string {
 		return Entity::class;
@@ -49,12 +49,15 @@ final class Repository extends Abstract_Entity_Repository {
 			)
 		);
 
-		return $this->save_legacy( $entity, array(
-			'post_status'    => 'pending',
-			'post_author'    => $wp_user_id,
-			'post_parent'    => $source_post_id,
-			'post_mime_type' => 'application/json',
-		) );
+		return $this->save_legacy(
+			$entity,
+			array(
+				'post_status'    => 'pending',
+				'post_author'    => $wp_user_id,
+				'post_parent'    => $source_post_id,
+				'post_mime_type' => 'application/json',
+			)
+		);
 	}
 
 	public function find_by_id( int $id ): ?Entity {

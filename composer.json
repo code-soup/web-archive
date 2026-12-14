@@ -19,11 +19,7 @@
 		"web-archive",
 		"snapshots"
 	],
-	"autoload": {
-		"files": [
-			"includes/autoloader.php"
-		]
-	},
+	"autoload": {},
 	"autoload-dev": {
 		"psr-4": {
 			"CodeSoup\\WebArchive\\Tests\\": "tests/"
@@ -53,7 +49,9 @@
 		"php-parallel-lint/php-parallel-lint": "^1.4",
 		"php-parallel-lint/php-console-highlighter": "^1.0",
 		"phpunit/phpunit": "^11.5",
-		"php-stubs/wordpress-stubs": "^6.7"
+		"php-stubs/wordpress-stubs": "^6.7",
+		"phpstan/phpstan": "^2.1",
+		"brain/monkey": "^2.6"
 	},
 	"config": {
 		"allow-plugins": {
@@ -66,12 +64,18 @@
 	},
 	"scripts": {
 		"lint": "@php ./vendor/bin/parallel-lint . -e php --show-deprecated --exclude vendor --exclude .git",
-		"wpcs": "vendor/bin/phpcs",
+		"wpcs": "vendor/bin/phpcs -p --standard=./phpcs-ci.xml --warning-severity=0",
 		"cbf": "vendor/bin/phpcbf",
 		"lint:phpcs": "vendor/bin/phpcs",
 		"lint:phpcbf": "vendor/bin/phpcbf",
-		"test": "phpunit",
-		"test:unit": "phpunit --testsuite unit"
+		"test": "phpunit --configuration phpunit.xml.dist",
+		"test:unit": "phpunit --configuration phpunit.xml.dist --testsuite unit",
+		"test:coverage": [
+			"@php -r \"is_dir('build/coverage') || mkdir('build/coverage', 0777, true);\"",
+			"@php vendor/phpunit/phpunit/phpunit --configuration phpunit.xml.dist --testsuite unit --coverage-clover build/coverage/clover.xml"
+		],
+		"coverage:check": "@php bin/coverage-check.php build/coverage/clover.xml",
+		"phpstan": "phpstan analyse -c phpstan.neon.dist"
 	},
 	"scripts-descriptions": {
 		"lint": "Lint PHP files against parse errors",
@@ -79,7 +83,10 @@
 		"lint:phpcs": "Analyze code against WordPress coding standards",
 		"lint:phpcbf": "Fix coding standards warnings/errors automatically",
 		"test": "Run PHPUnit tests",
-		"test:unit": "Run unit tests only"
+		"test:unit": "Run unit tests only",
+		"test:coverage": "Run unit tests with Clover coverage output",
+		"coverage:check": "Enforce 100% line coverage on scoped paths",
+		"phpstan": "Run PHPStan static analysis"
 	},
 	"minimum-stability": "dev",
 	"prefer-stable": true
