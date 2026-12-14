@@ -1,30 +1,34 @@
 <?php
-
-defined('WPINC') || die;
-
 /**
  * Plugin Name: Web Archive
  * Plugin URI: https://github.com/code-soup/web-archive
  * Description: Automatically creates HTML copies of your posts and pages when they're published, allowing you to track every version.
  * Version: 1.0.1
  * Requires at least: 6.6
- * Requires PHP: 8.1
+ * Requires PHP: 8.2
  * Author: Code Soup
  * Author URI: https://www.codesoup.co
  * License: GPL-2.0-or-later
  * Text Domain: webarchive
  */
 
-register_activation_hook( __FILE__, function() {
+defined( 'ABSPATH' ) || defined( 'WPINC' ) || die;
 
-    // On activate do this
-    \CodeSoup\WebArchive\Activator::activate();
-});
+if ( ! defined( 'wa_PLUGIN_FILE' ) ) {
+	define( 'wa_PLUGIN_FILE', __FILE__ );
+}
 
-register_deactivation_hook( __FILE__, function () {
-    
-    // On deactivate do that
-    \CodeSoup\WebArchive\Deactivator::deactivate();
-});
+require_once __DIR__ . '/vendor/autoload.php';
+\CodeSoup\WebArchive\Autoloader::register( __DIR__ );
 
-include "run.php";
+register_activation_hook(
+	__FILE__,
+	array( \CodeSoup\WebArchive\Core\Activator::class, 'activate' )
+);
+
+register_deactivation_hook(
+	__FILE__,
+	array( \CodeSoup\WebArchive\Core\Deactivator::class, 'deactivate' )
+);
+
+require_once __DIR__ . '/run.php';
