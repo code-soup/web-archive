@@ -62,7 +62,7 @@ const WebArchiveManager = () => {
 	};
 
 	return (
-		<div className='wrap wa-pico'>
+		<div className='wrap wa-pico pico'>
 			<header>
 				<h1>Web Archive Manager</h1>
 				<p>Review capture queue and published HTML archives.</p>
