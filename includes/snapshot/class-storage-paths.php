@@ -68,9 +68,42 @@ class Storage_Paths {
 		}
 		if ( '' !== $json ) {
 			wp_mkdir_p( $json );
+			$this->harden_directory_against_direct_http( $json );
 		}
 
 		return true;
+	}
+
+	/**
+	 * Drop Apache / index stubs so json/meta.json is not web-readable (see WA-SEC-01).
+	 */
+	public function harden_directory_against_direct_http( string $directory ): void {
+		$directory = rtrim( $directory, '/\\' );
+		if ( '' === $directory || ! is_dir( $directory ) ) {
+			return;
+		}
+
+		$htaccess = $directory . '/.htaccess';
+		if ( ! file_exists( $htaccess ) ) {
+			$rules = <<<'HTACCESS'
+# Prevent direct HTTP access to snapshot metadata on Apache.
+<IfModule mod_authz_core.c>
+	Require all denied
+</IfModule>
+<IfModule !mod_authz_core.c>
+	Order deny,allow
+	Deny from all
+</IfModule>
+HTACCESS;
+			// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- mirrors core directory hardening.
+			file_put_contents( $htaccess, $rules );
+		}
+
+		$index = $directory . '/index.php';
+		if ( ! file_exists( $index ) ) {
+			// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
+			file_put_contents( $index, "<?php\n// Silence is golden.\n" );
+		}
 	}
 
 	public function html_index_path( array $dirs ): string {

@@ -64,4 +64,37 @@ final class StoragePathsTest extends TestCase {
 		);
 		$this->assertStringEndsWith( '/1700000000/index.html', ( new Storage_Paths() )->html_index_path( $paths ) );
 	}
+
+	public function test_ensure_directories_hardens_json_path(): void {
+		$base = sys_get_temp_dir() . '/wa-sec-json-' . uniqid( '', true );
+		$json = $base . '/json';
+
+		Functions\when( 'wp_mkdir_p' )->alias(
+			static function ( string $target ): bool {
+				if ( ! is_dir( $target ) ) {
+					mkdir( $target, 0777, true );
+				}
+				return true;
+			}
+		);
+
+		$paths = new Storage_Paths();
+		$ok    = $paths->ensure_directories(
+			array(
+				'snapshot_path' => $base,
+				'assets_path'   => $base . '/assets',
+				'json_path'     => $json,
+			)
+		);
+
+		$this->assertTrue( $ok );
+		$this->assertFileExists( $json . '/.htaccess' );
+		$this->assertFileExists( $json . '/index.php' );
+		$this->assertStringContainsString( 'Require all denied', (string) file_get_contents( $json . '/.htaccess' ) );
+
+		unlink( $json . '/.htaccess' );
+		unlink( $json . '/index.php' );
+		rmdir( $json );
+		rmdir( $base );
+	}
 }
