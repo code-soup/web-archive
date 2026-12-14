@@ -93,10 +93,24 @@ class Init {
 			'web-archive',
 			array( $this, 'render_dashboard' )
 		);
+
+		add_submenu_page(
+			'web-archive',
+			__( 'All Snapshots', 'webarchive' ),
+			__( 'All Snapshots', 'webarchive' ),
+			'manage_snapshots',
+			'wa-snapshot-list',
+			array( $this, 'redirect_snapshot_list' )
+		);
+	}
+
+	public function redirect_snapshot_list(): void {
+		wp_safe_redirect( admin_url( 'edit.php?post_type=snapshot' ) );
+		exit;
 	}
 
 	public function render_dashboard(): void {
-		printf( '<div id="web-archive-app"></div>' );
+		printf( '<div id="web-archive-app" data-theme="light"></div>' );
 	}
 
 	public static function capabilities_setup(): void {
