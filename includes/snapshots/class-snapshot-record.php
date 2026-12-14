@@ -9,6 +9,9 @@ declare( strict_types=1 );
 
 namespace CodeSoup\WebArchive\Snapshots;
 
+use CodeSoup\WebArchive\Snapshot\Constants;
+use CodeSoup\WebArchive\Snapshot\Entity;
+
 defined( 'ABSPATH' ) || defined( 'WPINC' ) || die;
 
 /**
@@ -16,74 +19,57 @@ defined( 'ABSPATH' ) || defined( 'WPINC' ) || die;
  */
 final class Snapshot_Record {
 
-	private \WP_Post $post;
+	private Entity $entity;
 
-	/** @var array<string, mixed> */
-	private array $source_post;
-
-	/** @var array<string, mixed> */
-	private array $author;
-
-	/**
-	 * @param array<string, mixed> $source_post Decoded post_content JSON.
-	 * @param array<string, mixed> $author      Decoded post_excerpt JSON.
-	 */
-	private function __construct( \WP_Post $post, array $source_post, array $author ) {
-		$this->post        = $post;
-		$this->source_post = $source_post;
-		$this->author      = $author;
+	private function __construct( Entity $entity ) {
+		$this->entity = $entity;
 	}
 
 	public static function from_post( \WP_Post $post ): ?self {
-		if ( 'snapshot' !== $post->post_type ) {
+		if ( Constants::POST_TYPE !== $post->post_type ) {
 			return null;
 		}
 
-		$source = json_decode( $post->post_content, true );
-		$author = json_decode( $post->post_excerpt, true );
+		$entity = Entity::from_post( $post );
+		$entity->attach_wp_post( $post );
 
-		if ( ! is_array( $source ) ) {
-			$source = array();
-		}
-		if ( ! is_array( $author ) ) {
-			$author = array();
-		}
-
-		return new self( $post, $source, $author );
+		return new self( $entity );
 	}
 
 	public function get_post_id(): int {
-		return (int) $this->post->ID;
+		return $this->entity->get_post_id();
 	}
 
 	public function get_status(): string {
-		return (string) $this->post->post_status;
+		return $this->entity->get_post_status();
 	}
 
 	public function has_html_archive(): bool {
-		return 'publish' === $this->post->post_status && ! empty( $this->post->guid );
+		return 'publish' === $this->entity->get_post_status() && '' !== $this->entity->get_html_archive_url();
 	}
 
 	public function get_html_url(): string {
-		return (string) $this->post->guid;
+		return $this->entity->get_html_archive_url();
 	}
 
 	/**
 	 * @return array<string, string>
 	 */
 	public function get_field_values(): array {
-		$parent_id = (int) ( $this->source_post['ID'] ?? $this->post->post_parent );
+		$source_post = $this->entity->get_source_post();
+		$author      = $this->entity->get_author();
+		$parent_id   = (int) ( $source_post['ID'] ?? $this->entity->get_source_post_id() );
 		$edit_link = $parent_id > 0
 			? admin_url( 'post.php?post=' . $parent_id . '&action=edit' )
 			: '';
 
 		return array(
-			'source_title'   => (string) ( $this->source_post['post_title'] ?? '' ),
-			'source_type'    => (string) ( $this->source_post['post_type'] ?? '' ),
-			'source_permalink' => (string) ( $this->source_post['permalink'] ?? '' ),
-			'transition'     => $this->format_transition(),
+			'source_title'   => (string) ( $source_post['post_title'] ?? '' ),
+			'source_type'    => (string) ( $source_post['post_type'] ?? '' ),
+			'source_permalink' => (string) ( $source_post['permalink'] ?? '' ),
+			'transition'     => $this->format_transition( $source_post ),
 			'captured_at'    => $this->format_captured_at(),
-			'captured_by'    => (string) ( $this->author['display_name'] ?? '' ),
+			'captured_by'    => (string) ( $author['display_name'] ?? '' ),
 			'snapshot_status' => ucfirst( $this->get_status() ),
 			'html_archive'   => $this->has_html_archive() ? $this->get_html_url() : '',
 			'source_edit'    => $edit_link,
@@ -198,9 +184,12 @@ final class Snapshot_Record {
 		return $schema;
 	}
 
-	private function format_transition(): string {
-		$old = (string) ( $this->source_post['old_status'] ?? '' );
-		$new = (string) ( $this->source_post['new_status'] ?? '' );
+	/**
+	 * @param array<string, mixed> $source_post
+	 */
+	private function format_transition( array $source_post ): string {
+		$old = (string) ( $source_post['old_status'] ?? '' );
+		$new = (string) ( $source_post['new_status'] ?? '' );
 
 		if ( '' === $old && '' === $new ) {
 			return '';
@@ -210,9 +199,10 @@ final class Snapshot_Record {
 	}
 
 	private function format_captured_at(): string {
-		$timestamp = (int) $this->post->post_title;
+		$timestamp = $this->entity->get_captured_at();
 		if ( $timestamp <= 0 ) {
-			return (string) $this->post->post_date_gmt;
+			$wp_post = $this->entity->get_wp_post();
+			return $wp_post instanceof \WP_Post ? (string) $wp_post->post_date_gmt : '';
 		}
 
 		return gmdate( 'Y-m-d H:i:s', $timestamp ) . ' UTC';
